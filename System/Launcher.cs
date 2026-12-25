@@ -11,8 +11,8 @@ using System.Text.RegularExpressions;
 using System.Reflection;
 [assembly: AssemblyTitle("Elite All-in-One Mod Manager")]
 [assembly: AssemblyDescription("Unabhaengiger Installations- und Kompatibilitaetshelfer fuer Elite Dangerous Odyssey")]
-[assembly: AssemblyVersion("2.7.1.0")]
-[assembly: AssemblyFileVersion("2.7.1.0")]
+[assembly: AssemblyVersion("2.7.2.0")]
+[assembly: AssemblyFileVersion("2.7.2.0")]
 namespace EliteAllInOne {
   static class Program {
     [STAThread] static void Main(string[] args) {
@@ -139,7 +139,7 @@ namespace EliteAllInOne {
     string root=AppDomain.CurrentDomain.BaseDirectory;
     Dictionary<string,string> flags=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
     public Manager() {
-      Text="Elite All-in-One | Mod Manager 2.7.1";
+      Text="Elite All-in-One | Mod Manager 2.7.2";
       Icon=System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);
       ClientSize=new Size(1240,805); MinimumSize=new Size(1000,720); DoubleBuffered=true; ResizeRedraw=true;
       StartPosition=FormStartPosition.CenterScreen;
@@ -302,7 +302,7 @@ namespace EliteAllInOne {
     }
     string ConfirmText(string s){
       if(!english)return s;
-      return s.Replace("Auswahl anwenden?","Apply selection?").Replace("AN / Install / Update","ON / Install / Update").Replace(" : AUS"," : OFF").Replace("nicht ausgewaehlte Mods bleiben installiert.","unselected mods remain installed.").Replace("Geplante Aktivierung:","Planned activation:").Replace(" : AN"," : ON").Replace("Wirklich deinstallieren?","Really uninstall?").Replace("Andere Mods bleiben installiert.","Other mods remain installed.").Replace("Zusatztool-Aktion bestaetigen:","Confirm external tool action:").Replace("EDCoPilot Nutzungsdaten (Commander-Name, Clientversion und Nutzungsstatistik) akzeptieren?","Accept EDCoPilot usage reporting (commander name, client version and usage statistics)?").Replace("Gesichert auf EDHM/Atmospheres umstellen?","Switch to EDHM/Atmospheres with backup?").Replace("Originale EDHM-DLL einsetzen und vorherige Datei sichern?","Install the original EDHM DLL and back up the previous file?");
+      return s.Replace("Auswahl anwenden?","Apply selection?").Replace("AN / Install / Update","ON / Install / Update").Replace(" : AUS"," : OFF").Replace("nicht ausgewaehlte Mods bleiben installiert.","unselected mods remain installed.").Replace("Geplante Aktivierung:","Planned activation:").Replace(" : AN"," : ON").Replace("Wirklich deinstallieren?","Really uninstall?").Replace("Andere Mods bleiben installiert.","Other mods remain installed.").Replace("Zusatztool-Aktion bestaetigen:","Confirm external tool action:").Replace("EDCoPilot Nutzungsdaten (Commander-Name, Clientversion und Nutzungsstatistik) akzeptieren?","Accept EDCoPilot usage reporting (commander name, client version and usage statistics)?").Replace("Gespeichertes Grafikprofil reparieren? Abweichende Dateien werden vor dem Austausch verifiziert gesichert. Danach Auswahl erneut pruefen.","Repair saved graphics profile? Changed files will be verified and backed up before replacement. Then check selection again.").Replace("Gesichert auf EDHM/Atmospheres umstellen?","Switch to EDHM/Atmospheres with backup?").Replace("Originale EDHM-DLL einsetzen und vorherige Datei sichern?","Install the original EDHM DLL and back up the previous file?");
     }
     void HandleConfirmation(string question){
       var current=worker;if(current==null||current.HasExited)return;
@@ -329,7 +329,7 @@ namespace EliteAllInOne {
     public static bool TryParseStatus(string row,out string key,out string value){
       key=null;value=null;
       // Only status lines may overwrite a status, never informational version lines.
-      var m=Regex.Match(row,@"^(EDHM_UI|UI_Path|EDUP|Launcher|EDHM|Atmospheres|Chain|Active_EDHM|Active_EDUP|Active_Atmospheres|EDCoPilot|SrvSurvey|EDDiscovery|Active_EDCoPilot|Active_SrvSurvey|Active_EDDiscovery)\s+(Vorhanden / OK|Fehlt / pruefen|Fehlt|Aus|True|False|[0-9]+(?:\.[0-9]+){1,3})\s*$");
+      var m=Regex.Match(row,@"^(Profile_Conflict|EDHM_UI|UI_Path|EDUP|Launcher|EDHM|Atmospheres|Chain|Active_EDHM|Active_EDUP|Active_Atmospheres|EDCoPilot|SrvSurvey|EDDiscovery|Active_EDCoPilot|Active_SrvSurvey|Active_EDDiscovery)\s+(Vorhanden / OK|Fehlt / pruefen|Fehlt|Aus|True|False|[0-9]+(?:\.[0-9]+){1,3})\s*$");
       if(!m.Success)return false;
       if(Regex.IsMatch(m.Groups[2].Value,@"^[0-9]")&&m.Groups[1].Value!="EDHM_UI")return false;
       key=m.Groups[1].Value;value=m.Groups[2].Value;return true;
@@ -342,7 +342,7 @@ namespace EliteAllInOne {
       if(flags.ContainsKey("EDCoPilot"))ToolBadge(copilotState,Ok("EDCoPilot"),"Active_EDCoPilot");if(flags.ContainsKey("SrvSurvey"))ToolBadge(surveyState,Ok("SrvSurvey"),"Active_SrvSurvey");if(flags.ContainsKey("EDDiscovery"))ToolBadge(discoveryState,Ok("EDDiscovery"),"Active_EDDiscovery");
     }
     void ToolBadge(Label l,bool installed,string active){l.Text=T(installed?(flags.ContainsKey(active)?(Ok(active)?"Installiert / Autostart AN":"Installiert / Autostart AUS"):"Installiert"):"Fehlt / prüfen");l.ForeColor=installed?(Ok(active)?green:dim):orange;}
-    void ModBadge(Label l,bool installed,string active){l.Text=T(installed?(flags.ContainsKey(active)?(Ok(active)?"Installiert / AN":"Installiert / AUS"):"Installiert"):"Fehlt / prüfen");l.ForeColor=installed?(Ok(active)?green:dim):orange;}
+    void ModBadge(Label l,bool installed,string active){if(Ok("Profile_Conflict")){l.Text=english?"Profile conflict / check log":"Profilkonflikt / siehe Protokoll";l.ForeColor=orange;return;}l.Text=T(installed?(flags.ContainsKey(active)?(Ok(active)?"Installiert / AN":"Installiert / AUS"):"Installiert"):"Fehlt / prüfen");l.ForeColor=installed?(Ok(active)?green:dim):orange;}
     void Badge(Label l,bool ok,string yes,string no){l.Text=ok?yes:no;l.ForeColor=ok?green:orange;}
     void Append(string s,Color c){log.SelectionStart=log.TextLength;log.SelectionColor=c;log.AppendText(TranslateLog(T(s)));log.SelectionColor=text;log.ScrollToCaret();}
   }

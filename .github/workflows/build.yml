@@ -26,6 +26,9 @@ jobs:
       - name: Test desired profile orchestration
         shell: powershell
         run: .\tests\DesiredProfile.Tests.ps1
+      - name: Test changed graphics DLL recovery
+        shell: powershell
+        run: .\tests\ProfileDrift.Tests.ps1
       - name: Test standalone variant orchestration
         shell: powershell
         run: .\tests\StandaloneProfile.Tests.ps1

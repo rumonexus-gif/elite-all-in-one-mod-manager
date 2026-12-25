@@ -2,6 +2,7 @@ $ErrorActionPreference='Stop'
 [void][Reflection.Assembly]::LoadFrom((Join-Path $PSScriptRoot '..\dist\Elite-All-in-One-Portable\START.exe'))
 $flags=@{}
 $rows=@(
+ 'Profile_Conflict True',
  'EDCoPilot         Vorhanden / OK',
  'EDCoPilot Version: 1.11.797',
  'Active_EDCoPilot   Aus',
@@ -19,6 +20,7 @@ foreach($row in $rows){
  $key='';$value=''
  if([EliteAllInOne.Manager]::TryParseStatus($row,[ref]$key,[ref]$value)){$flags[$key]=$value}
 }
+if($flags.Profile_Conflict -ne 'True'){throw 'Conflict status not parsed.'}
 foreach($name in 'EDCoPilot','SrvSurvey','EDDiscovery'){
  if($flags[$name] -ne 'Vorhanden / OK'){throw "False missing status: $name"}
 }

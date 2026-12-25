@@ -1,4 +1,4 @@
-﻿# Reversible loader profiles. No vendor application or personal settings are removed.
+# Reversible loader profiles. No vendor application or personal settings are removed.
 $profileKey=[BitConverter]::ToString(([Security.Cryptography.SHA256]::Create()).ComputeHash([Text.Encoding]::UTF8.GetBytes($root.ToLowerInvariant()))).Replace('-','')
 $profilePath=Join-Path $env:LOCALAPPDATA ("EliteAllInOne\Profiles\"+$profileKey)
 $profileState=Join-Path $profilePath 'state.json'
@@ -6,7 +6,7 @@ $pending=Join-Path $profilePath 'pending.json'
 $vrFile=Join-Path $root 'Openvr\win64\openvr_api.dll'
 $vrOriginal=Join-Path $root 'Openvr\win64\openvr_api_orig.dll'
 $vrHash='7C85FCF65609B95BFEEB3FA01A5C8D656BD40AFD4C6EC1523FBDE2917C1CF864'
-function Read-Profile{
+function Read-Profile([switch]$AllowDllDrift){
   if(Test-Path -LiteralPath $pending){throw "Eine abgebrochene Profil-Aenderung braucht Wiederherstellung. Sicherung: $pending"}
   if(!(Test-Path -LiteralPath $profileState)){return $null}
   $p=Get-Content -LiteralPath $profileState -Raw|ConvertFrom-Json
@@ -17,7 +17,7 @@ function Read-Profile{
   if($p.InstalledUP -and (Hash (Join-Path $cacheDir 'edup.dll')) -ne $edupHash){throw 'ED-UP-Profilsicherung fehlt oder ist beschaedigt.'}
   if($p.InstalledAtmos -and ((Hash (Join-Path $cacheDir 'atmos.dll')) -ne $atmosHash -or (Hash (Join-Path $cacheDir 'atmos.ini')) -ne $p.IniHash)){throw 'Atmospheres-Profilsicherung fehlt oder ist beschaedigt.'}
   foreach($pair in @(@($dll,$p.PrimaryHash),@($chain,$p.ChainHash),@($vrFile,$p.VRHash))){
-    if((Hash $pair[0]) -ne [string]$pair[1]){throw "Grafikdatei ausserhalb des Managers veraendert: $($pair[0]). Keine automatische Ueberschreibung."}
+    if((Hash $pair[0]) -ne [string]$pair[1] -and !($AllowDllDrift -and $pair[0] -in @($dll,$chain))){throw "Grafikdatei ausserhalb des Managers veraendert: $($pair[0]). Keine automatische Ueberschreibung."}
   }
   if($p.InstalledAtmos -and (Test-Path -LiteralPath $ini -PathType Leaf) -ne [bool]$p.ActiveAtmos){throw 'Atmospheres-Konfiguration wurde ausserhalb des Managers veraendert.'}
   if($p.ActiveUP){
@@ -28,6 +28,73 @@ function Read-Profile{
     if((Test-Path -LiteralPath $f) -and (($p.ActiveHM -and $fv -notin @('','d3d11_edhm.dll')) -or (!$p.ActiveHM -and $fv -notin @('','none')))){throw 'ED-UP Flat-Kette wurde ausserhalb des Managers veraendert.'}
   }
   return $p
+}
+# Inspect only the two manager-owned Direct3D loader locations. All other
+# profile, configuration and VR consistency checks remain strict.
+function Get-ProfileDllDrift{
+  $p=Read-Profile -AllowDllDrift
+  if(!$p){return}
+  $cache=Join-Path $profilePath $p.Cache
+  $selectedHash=if($p.ActiveAtmos){$atmosHash}elseif($p.ActiveHM){[string]$p.HMHash}else{''}
+  $source=if($p.ActiveAtmos){Join-Path $cache 'atmos.dll'}elseif($p.ActiveHM){Join-Path $cache 'edhm.dll'}else{''}
+  $expectedPrimary=if($p.ActiveUP){$edupHash}else{$selectedHash}
+  $expectedChain=if($p.ActiveUP){$selectedHash}else{''}
+  if([string]$p.PrimaryHash -ne $expectedPrimary -or [string]$p.ChainHash -ne $expectedChain){throw 'Gespeicherte Grafikdateien stimmen nicht mit der Profilauswahl ueberein.'}
+  $pairs=@(
+    @{Path=$dll;Expected=$expectedPrimary;Source=$(if($p.ActiveUP){Join-Path $cache 'edup.dll'}else{$source})},
+    @{Path=$chain;Expected=$expectedChain;Source=$(if($p.ActiveUP){$source}else{''})}
+  )
+  foreach($r in $pairs){
+    Test-ProfileLeaf $r.Path
+    $actual=Hash $r.Path
+    if($actual -eq $r.Expected){continue}
+    if($r.Expected -and (Hash $r.Source) -ne $r.Expected){throw 'Verifizierte Reparaturquelle fehlt.'}
+    $r.Actual=$actual
+    $r.Kind=if(!$actual){'Datei fehlt'}elseif($actual -in @($edhmHash,$edhmPatchedHash,$edupHash,$atmosHash)){'Bekannte Originaldatei'}else{'Unbekannte Datei'}
+    [pscustomobject]$r
+  }
+}
+function Repair-ProfileDllDrift{
+  Require-Closed
+  if(@(Get-Process -Name pythonw -ErrorAction SilentlyContinue|Where-Object {$_.Path -like '*ED Atmospheres EDHM*'}).Count){throw 'Bitte auch den Atmospheres-Klimahelfer schliessen.'}
+  $drift=@(Get-ProfileDllDrift)
+  if(!$drift.Count){return $true}
+  foreach($r in $drift){Write-Host "Profilkonflikt: $($r.Kind): $($r.Path) | Ist: $($r.Actual) | Soll: $($r.Expected)" -ForegroundColor Yellow}
+  $details=($drift|ForEach-Object {"$($_.Kind): $($_.Path)"}) -join ' | '
+  if(!(Confirm-Manager ("Gespeichertes Grafikprofil reparieren? Abweichende Dateien werden vor dem Austausch verifiziert gesichert. Danach Auswahl erneut pruefen. | "+$details))){Write-Host 'Reparatur abgebrochen. Keine Aenderung.';return $false}
+  Require-Closed
+  $fresh=@(Get-ProfileDllDrift)
+  if($fresh.Count -ne $drift.Count){throw 'Grafikdateien haben sich seit der Freigabe geaendert. Keine Aenderung.'}
+  for($i=0;$i -lt $fresh.Count;$i++){if($fresh[$i].Path -ne $drift[$i].Path -or $fresh[$i].Actual -ne $drift[$i].Actual -or $fresh[$i].Expected -ne $drift[$i].Expected){throw 'Grafikdateien haben sich seit der Freigabe geaendert. Keine Aenderung.'}}
+  $tx=Join-Path $profilePath ('Sicherung-Reparatur-'+[guid]::NewGuid().ToString('N'))
+  New-Item -ItemType Directory -Path $tx|Out-Null
+  $rows=@()
+  for($i=0;$i -lt $fresh.Count;$i++){
+    $r=$fresh[$i];$saved=Join-Path $tx ("$i.bak")
+    if($r.Actual){Copy-ProfileFile $r.Path $saved $r.Actual}
+    $rows += [pscustomobject]@{Path=$r.Path;Hash=$r.Actual;Backup=$saved}
+  }
+  $rows|ConvertTo-Json -Depth 4|Set-Content -LiteralPath $pending -Encoding UTF8
+  Write-Host "Sicherung: $tx"
+  $changed=@()
+  try{
+    foreach($r in $fresh){
+      if((Hash $r.Path) -ne $r.Actual){throw 'Datei seit Sicherung geaendert; Reparatur abgebrochen.'}
+      $changed+=@($r.Path)
+      Set-ProfileTarget $r.Path $r.Source $r.Expected
+    }
+    # Keep the recovery journal until all restored hashes are verified.
+    foreach($r in $fresh){if((Hash $r.Path) -ne $r.Expected){throw 'Reparaturpruefung fehlgeschlagen.'}}
+    Move-Item -LiteralPath $pending -Destination (Join-Path $tx 'completed.json')
+  }catch{
+    $failure=$_
+    foreach($row in $rows){if($row.Path -in $changed){Set-ProfileTarget $row.Path $row.Backup $row.Hash}}
+    Move-Item -LiteralPath $pending -Destination (Join-Path $tx 'rolled-back.json')
+    throw $failure
+  }
+  $null=Read-Profile
+  Write-Host 'Gespeichertes Grafikprofil repariert. Keine Mod wurde deinstalliert.' -ForegroundColor Green
+  return $true
 }
 function Get-Activation{
   $p=Read-Profile

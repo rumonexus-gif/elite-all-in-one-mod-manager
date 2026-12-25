@@ -1,5 +1,5 @@
 ﻿ELITE DANGEROUS - ALL-IN-ONE MOD MANAGER
-Version 2.7.1 | 25.12.2026
+Version 2.7.2 | 25.12.2026
 Experimenteller, inoffizieller Windows-Kompatibilitätshelfer
 
 KURZSTART
@@ -165,3 +165,5 @@ Der Manager und die verschiedenen Auswahlen wurden auf dem bereits
 installierten System ohne Änderungen geprüft. Andere PC-Konfigurationen,
 vollständige Ingame-Funktion und die neue Neuinstallationsoption wurden
 noch nicht in allen Varianten praktisch durchgetestet.
+
+2.7.2 - Grafikprofil-Konflikte: Die Bestandspruefung zeigt abweichende DLLs mit ihren SHA-256-Pruefsummen an, ohne Dateien zu aendern. Bei Auswahl anwenden kann das zuletzt gespeicherte Profil nach ausdruecklicher Freigabe und verifizierter Sicherung repariert werden. Danach bitte die Auswahl kontrollieren und erneut anwenden. Unbekannte Dateien werden niemals automatisch ueberschrieben. Bei unterbrochenen Transaktionen bleibt die Wiederherstellungssperre bestehen.

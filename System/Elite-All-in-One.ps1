@@ -126,8 +126,27 @@ function Get-LiveStatus{
   if(!$atmosOK -and (Hash (Join-Path $root 'd3dx.ini')) -ne '40BCB6BF2AE27E526AC6D5769E0502878305672147F7BF52C0AA4644A8923B1C'){$edhmOK=$false}
   [pscustomobject]@{EDHM_UI=$uiVer;UI_Path=$pathOK;EDUP=$edupOK;Launcher=((Hash $launcherPath) -eq $launcherHash -and (Test-Path -LiteralPath 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\ED-UP'));EDHM=$edhmOK;Atmospheres=$atmosOK;Chain=$linked}
 }
-function Show-Status{
-  $s=Get-ManagerStatus
+function Show-Status([switch]$InspectOnly){
+  $conflict=$false
+  if($InspectOnly -and !(Get-StandaloneState) -and !(Test-ExternalStandalone)){
+    $drift=@(Get-ProfileDllDrift)
+    if($drift.Count){
+      $p=Read-Profile -AllowDllDrift
+      $s=Get-LiveStatus
+      # Show installed and last selected values, not a claim that the loaders are active.
+      $s.EDHM=[bool]$p.InstalledHM;$s.EDUP=[bool]$p.InstalledUP;$s.Atmospheres=[bool]$p.InstalledAtmos
+      $s.Chain=$false
+      $s|Add-Member NoteProperty Active_EDHM ([bool]$p.ActiveHM)
+      $s|Add-Member NoteProperty Active_EDUP ([bool]$p.ActiveUP)
+      $s|Add-Member NoteProperty Active_Atmospheres ([bool]$p.ActiveAtmos)
+      $conflict=$true
+    }else{$s=Get-ManagerStatus}
+  }else{$s=Get-ManagerStatus}
+  if($conflict){
+    Write-Host 'Profile_Conflict True'
+    foreach($r in $drift){Write-Host "Profilkonflikt: $($r.Kind): $($r.Path) | Ist: $($r.Actual) | Soll: $($r.Expected)" -ForegroundColor Yellow}
+    Write-Host 'Letzte gespeicherte Auswahl angezeigt, nicht der aktive Grafikzustand. Auswahl anwenden bietet eine gesicherte Reparatur an.' -ForegroundColor Yellow
+  }
   foreach($n in 'EDHM_UI','UI_Path','EDUP','Launcher','EDHM','Atmospheres','Chain','Active_EDHM','Active_EDUP','Active_Atmospheres'){
     $value=$s.$n
     if($value -is [bool]){if($value){Write-Host ("{0,-18} Vorhanden / OK" -f $n) -ForegroundColor Green}else{Write-Host ("{0,-18} Fehlt / pruefen" -f $n) -ForegroundColor Yellow}}
@@ -416,6 +435,12 @@ try{
   $wantEDHM=($selected -contains 'EDHM') -or $wantAtmos
   $wantEDUP=$selected -contains 'EDUP'
   if($Mode -eq 'Apply'){
+    if(!(Get-StandaloneState) -and !(Test-ExternalStandalone) -and @(Get-ProfileDllDrift).Count){
+      if(!(Repair-ProfileDllDrift)){return}
+      $null=Show-Status
+      Write-Host 'Bitte Auswahl kontrollieren und erneut anwenden.'
+      return
+    }
     $null=Show-Status
     Check-Updates
     Invoke-CompanionAction 'Updates' @($companionCatalog.Keys)
@@ -426,7 +451,7 @@ try{
   if($Mode -eq 'Menu'){throw 'Bitte das grafische Programm START.exe verwenden.'}
   if($Mode -eq 'Updates'){Check-Updates;Invoke-CompanionAction 'Updates' @($companionCatalog.Keys);return}
   if($Mode -eq 'Play'){Start-CompatibleGame;Start-Companions;return}
-  if($Mode -eq 'Check'){$null=Show-Status;return}
+  if($Mode -eq 'Check'){$null=Show-Status -InspectOnly;return}
   if($Mode -eq 'Reinstall' -and 'Atmospheres' -in $selected -and 'EDHM' -notin $selected){
     $standaloneActive=Get-StandaloneState
     if(!$standaloneActive){throw 'Bitte Standalone zuerst ueber Auswahl anwenden aktivieren; danach kann die aktive Ausgabe gezielt repariert werden.'}

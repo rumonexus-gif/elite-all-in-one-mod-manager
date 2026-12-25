@@ -1,5 +1,5 @@
 ﻿ELITE DANGEROUS - ALL-IN-ONE MOD MANAGER
-Version 2.7.1 | 25 December 2026
+Version 2.7.2 | 25 December 2026
 Experimental, unofficial Windows compatibility manager
 
 DETAILED GUIDE
@@ -72,3 +72,5 @@ Original downloads are individually SHA-256 verified. Newer, untested
 versions are reported rather than blindly installed.
 Website: https://elite-all-in-one-mod-manager.iwuffwuffi.chatgpt.site/en.html
 GitHub: https://github.com/rumonexus-gif/elite-all-in-one-mod-manager
+
+2.7.2 - Graphics profile conflicts: the check reports changed DLLs and their SHA-256 hashes without modifying files. Apply selection offers repair to the last saved profile, only after explicit confirmation and verified backup. Then review and apply the selection again. Unknown files are never overwritten automatically. Interrupted transactions remain blocked for recovery.
