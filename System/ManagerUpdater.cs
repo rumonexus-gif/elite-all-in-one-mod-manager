@@ -40,6 +40,14 @@ namespace EliteAllInOne {
             return new UpdateManifest{Version=v,FileName=d["file"],Hash=d["sha256"].ToLowerInvariant(),Tag=d["tag"],Size=n,Raw=raw};
         }
         static byte[] Fetch(string uri,int limit){
+            try{return FetchOnce(uri,limit);}
+            catch(WebException e){
+                if(e.Status!=WebExceptionStatus.SecureChannelFailure&&e.Status!=WebExceptionStatus.ConnectionClosed&&e.Status!=WebExceptionStatus.ReceiveFailure&&e.Status!=WebExceptionStatus.Timeout)throw;
+                System.Threading.Thread.Sleep(400);
+                return FetchOnce(uri,limit);
+            }
+        }
+        static byte[] FetchOnce(string uri,int limit){
             var request=(HttpWebRequest)WebRequest.Create(uri);
             request.AllowAutoRedirect=false;request.KeepAlive=false;request.Timeout=15000;request.ReadWriteTimeout=15000;
             request.UserAgent="Elite-All-in-One-Mod-Manager";request.Accept="*/*";
