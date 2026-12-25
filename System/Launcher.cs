@@ -11,8 +11,8 @@ using System.Text.RegularExpressions;
 using System.Reflection;
 [assembly: AssemblyTitle("Elite All-in-One Mod Manager")]
 [assembly: AssemblyDescription("Unabhaengiger Installations- und Kompatibilitaetshelfer fuer Elite Dangerous Odyssey")]
-[assembly: AssemblyVersion("2.6.0.0")]
-[assembly: AssemblyFileVersion("2.6.0.0")]
+[assembly: AssemblyVersion("2.6.1.0")]
+[assembly: AssemblyFileVersion("2.6.1.0")]
 namespace EliteAllInOne {
   static class Program {
     [STAThread] static void Main(string[] args) {
@@ -35,8 +35,6 @@ namespace EliteAllInOne {
 {"Antwortfeld nur für Ordner- oder Nummernauswahl. Bestätigungen per Klick.","Reply field for folder or numbered selection only. Confirm by clicking."},
 {"Bestand prüfen","Check installation"},
 {"Updates prüfen","Check mod updates"},
-{"Manager aktualisieren","Update manager"},
-{"Manager-Update verfügbar","Manager update available"},
 {"Manager ist aktuell.","Manager is up to date."},
 {"Manager-Update","Manager update"},
 {"Auswahl anwenden / aktualisieren","Apply selection / update"},
@@ -134,7 +132,7 @@ namespace EliteAllInOne {
     RichTextBox log;
     TextBox input;
     ProgressBar progress;
-    Button response, find, install, repair, check, updates, play, readme, uninstall, discord, website, managerUpdate;
+    Button response, find, install, repair, check, updates, play, readme, uninstall, discord, website;
     Process worker;
     UpdateManifest pendingStartupUpdate;
     bool busy=false, syncing=false;
@@ -142,7 +140,7 @@ namespace EliteAllInOne {
     string root=AppDomain.CurrentDomain.BaseDirectory;
     Dictionary<string,string> flags=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
     public Manager() {
-      Text="Elite All-in-One | Mod Manager 2.6";
+      Text="Elite All-in-One | Mod Manager 2.6.1";
       Icon=System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);
       ClientSize=new Size(1240,805); MinimumSize=new Size(1000,720); DoubleBuffered=true; ResizeRedraw=true;
       StartPosition=FormStartPosition.CenterScreen;
@@ -184,7 +182,7 @@ namespace EliteAllInOne {
       var actionGrid=new TableLayoutPanel{Dock=DockStyle.Fill,RowCount=2,ColumnCount=1,BackColor=bg,Margin=new Padding(0)};actionGrid.RowStyles.Add(new RowStyle(SizeType.Percent,50));actionGrid.RowStyles.Add(new RowStyle(SizeType.Percent,50)); var actions=new FlowLayoutPanel{Dock=DockStyle.Fill,AutoScroll=true,FlowDirection=FlowDirection.LeftToRight,WrapContents=false,Padding=new Padding(0,3,0,0),BackColor=bg,Margin=new Padding(0)};
       check=Button("Bestand prüfen",false,144);updates=Button("Updates prüfen",false,143);install=Button("Auswahl anwenden / aktualisieren",true,275);repair=Button("Neu installieren",false,160);play=Button("Elite starten",false,134);readme=Button("Anleitung",false,106);
       actions.Controls.AddRange(new Control[]{check,updates,install,repair,play,readme});actionGrid.Controls.Add(actions,0,0);
-      var controls=new FlowLayoutPanel{Dock=DockStyle.Fill,AutoScroll=true,FlowDirection=FlowDirection.LeftToRight,WrapContents=false,BackColor=bg,Margin=new Padding(0)}; uninstall=Button("Deinstallieren",false,146);discord=Button("Discord / Support",false,165);website=Button("Webseite",false,126);website.Click+=delegate{Process.Start(new ProcessStartInfo("https://elite-all-in-one-mod-manager.iwuffwuffi.chatgpt.site"){UseShellExecute=true});};managerUpdate=Button("Manager aktualisieren",true,180);managerUpdate.Click+=delegate{UpdateManager();};controls.Controls.AddRange(new Control[]{uninstall,managerUpdate,discord,website});actionGrid.Controls.Add(controls,0,1);main.Controls.Add(actionGrid,0,2);
+      var controls=new FlowLayoutPanel{Dock=DockStyle.Fill,AutoScroll=true,FlowDirection=FlowDirection.LeftToRight,WrapContents=false,BackColor=bg,Margin=new Padding(0)}; uninstall=Button("Deinstallieren",false,146);discord=Button("Discord / Support",false,165);website=Button("Webseite",false,126);website.Click+=delegate{Process.Start(new ProcessStartInfo("https://elite-all-in-one-mod-manager.iwuffwuffi.chatgpt.site"){UseShellExecute=true});};controls.Controls.AddRange(new Control[]{uninstall,discord,website});actionGrid.Controls.Add(controls,0,1);main.Controls.Add(actionGrid,0,2);
       uninstall.Click+=delegate{Run("Uninstall");};discord.Click+=delegate{try{string f=Path.Combine(root,"System","Support-Discord.txt");string url=File.Exists(f)?File.ReadAllText(f).Trim():"";Uri u;if(!Uri.TryCreate(url,UriKind.Absolute,out u)||u.Scheme!="https"||(u.Host!="discord.gg"&&u.Host!="discord.com")){MessageBox.Show(this,T("Support-Link noch nicht eingerichtet."),"Discord / Support");return;}Process.Start(new ProcessStartInfo(url){UseShellExecute=true});}catch(Exception e){Append("Discord: "+e.Message+"\n",orange);}};
       check.Click+=delegate{Run("Check");};updates.Click+=delegate{Run("Updates");};install.Click+=delegate{Run("Apply");};repair.Click+=delegate{if(HasSelection() && MessageBox.Show(this,T("Die ausgewählten Mods werden erneut eingerichtet. Vorhandene Einstellungen werden gesichert. Bei Atmospheres muss dessen offizieller Setup-Dialog die vorige Installation wiederherstellen, bevor neu installiert wird. Nicht ausgewählte Mods bleiben erhalten.\n\nFortfahren?"),T("Neuinstallation bestätigen"),MessageBoxButtons.YesNo,MessageBoxIcon.Question)==DialogResult.Yes)Run("Reinstall");};
       play.Click+=delegate{Run("Play");};readme.Click+=delegate{try{Process.Start(new ProcessStartInfo(Path.Combine(root,"LIES-MICH.txt")){UseShellExecute=true});}catch(Exception e){Append("Anleitung: "+e.Message+"\n",orange);}};
@@ -219,7 +217,7 @@ namespace EliteAllInOne {
       using(var f=new FolderBrowserDialog{Description=T("Odyssey-Ordner mit EliteDangerous64.exe auswählen"),ShowNewFolderButton=false}){if(f.ShowDialog(this)==DialogResult.OK){manualPath=f.SelectedPath;pathLabel.Text=manualPath;Run("Check");}}
     }
     void SetBusy(bool value,string stage){
-      busy=value;check.Enabled=updates.Enabled=play.Enabled=find.Enabled=readme.Enabled=discord.Enabled=website.Enabled=managerUpdate.Enabled=!value;install.Enabled=!value;repair.Enabled=uninstall.Enabled=!value&&HasSelection();
+      busy=value;check.Enabled=updates.Enabled=play.Enabled=find.Enabled=readme.Enabled=discord.Enabled=website.Enabled=!value;install.Enabled=!value;repair.Enabled=uninstall.Enabled=!value&&HasSelection();
       edup.Enabled=atmos.Enabled=copilot.Enabled=survey.Enabled=discovery.Enabled=!value;edhm.Enabled=!value;input.Enabled=response.Enabled=value;
       progress.Style=value?ProgressBarStyle.Marquee:ProgressBarStyle.Continuous;progress.MarqueeAnimationSpeed=value?30:0;progress.Value=0;progressLabel.Text=T(stage);language.Enabled=!value;
     }
@@ -250,13 +248,13 @@ namespace EliteAllInOne {
       try{
         var m=await Task.Run(()=>ManagerUpdater.Check());
         if(IsDisposed||m.Version<=Assembly.GetExecutingAssembly().GetName().Version)return;
-        pendingStartupUpdate=m;managerUpdate.Text=T("Manager-Update verfügbar");MaybeStartupUpdate();
+        pendingStartupUpdate=m;MaybeStartupUpdate();
       }catch{ /* Offline or unavailable: leave the manager fully usable. */ }
     }
     void MaybeStartupUpdate(){
       if(busy||IsDisposed||pendingStartupUpdate==null)return;
       var m=pendingStartupUpdate;pendingStartupUpdate=null;
-      BeginInvoke(new Action(delegate{if(!busy&&!IsDisposed)UpdateManager(m);}));
+      BeginInvoke(new Action(delegate{if(IsDisposed)return;if(busy){pendingStartupUpdate=m;return;}UpdateManager(m);}));
     }
     async void UpdateManager(UpdateManifest known=null){
       if(busy)return;
