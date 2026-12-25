@@ -28,14 +28,14 @@ function Remove-SelectedMods([string[]]$names,[switch]$alreadyConfirmed){
     $preserve=if(!$removeHM -and (Hash $chain) -in @($edhmHash,$edhmPatchedHash,$atmosHash)){Hash $chain}else{''}
     if($preserve){Copy-ProfileFile $chain (Join-Path $backup 'edhm-preserve.dll') $preserve}
     if((Hash $launcherPath) -ne $launcherHash){throw 'Originaler ED-UP-Launcher nicht verifiziert.'}
-    $pr=Start-Process -FilePath $launcherPath -ArgumentList @('--uninstall','--dir',('"'+$root+'"')) -Wait -PassThru -WindowStyle Hidden
+    $pr=Start-Process -FilePath $launcherPath -Verb RunAs -ArgumentList @('--uninstall','--dir',('"'+$root+'"')) -Wait -PassThru -WindowStyle Hidden
     if($pr.ExitCode -ne 0 -or (Hash $dll) -eq $edupHash -or (Hash $vrFile) -eq $vrHash){throw 'ED-UP-Deinstallation nicht bestaetigt.'}
     if($preserve){
       if((Hash $dll) -and (Hash $dll) -notin @($edhmHash,$edhmPatchedHash,$atmosHash)){throw 'ED-UP hat eine unbekannte DLL wiederhergestellt. EDHM-Sicherung bleibt erhalten.'}
       Copy-ProfileFile (Join-Path $backup 'edhm-preserve.dll') $dll $preserve
       if((Hash $chain) -eq $preserve){Remove-Item -LiteralPath $chain -Force}
     }
-    $pr=Start-Process -FilePath $launcherPath -ArgumentList '--unregister' -Wait -PassThru -WindowStyle Hidden
+    $pr=Start-Process -FilePath $launcherPath -Verb RunAs -ArgumentList '--unregister' -Wait -PassThru -WindowStyle Hidden
     if($pr.ExitCode -ne 0){throw 'ED-UP-Launcher konnte nicht deregistriert werden.'}
     Write-Host 'ED-UP entfernt; andere Grafikkomponenten gesichert.'
   }

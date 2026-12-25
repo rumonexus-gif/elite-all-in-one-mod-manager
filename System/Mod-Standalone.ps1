@@ -200,7 +200,7 @@ function Start-StandaloneGame {
   foreach($r in @(Get-StandaloneEntries|Where-Object Relative -like 'app/*')){if((Hash (Join-Path $standaloneDir $r.Relative)) -ne $r.Hash){throw "Standalone-Helfer wurde veraendert: $($r.Relative)"}}
   $helper=Join-Path $standaloneDir 'app\helper'
   [IO.File]::WriteAllText((Join-Path $helper 'game.txt'),$root,[Text.UTF8Encoding]::new($false))
-  Start-UserProgram (Join-Path $standaloneDir 'app\runtime\pythonw.exe') ('-B "'+(Join-Path $helper 'atmospheres_launcher.py')+'"') $helper
+  Start-Process -FilePath (Join-Path $standaloneDir 'app\runtime\pythonw.exe') -ArgumentList @('-B',('"' +(Join-Path $helper 'atmospheres_launcher.py')+'"')) -WorkingDirectory $helper -WindowStyle Normal
   Write-Host 'Originaler Standalone-Klimahelfer und Elite gestartet.'
 }
 

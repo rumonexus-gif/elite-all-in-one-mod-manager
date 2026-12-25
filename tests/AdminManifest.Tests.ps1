@@ -9,8 +9,8 @@ try{
   if($LASTEXITCODE -ne 0){throw 'Could not extract embedded manifest'}
   [xml]$manifest=Get-Content -LiteralPath $temp -Raw
   $level=$manifest.SelectSingleNode("//*[local-name()='requestedExecutionLevel']")
-  if($level.level -ne 'requireAdministrator' -or $level.uiAccess -ne 'false'){throw 'Expected normal elevation and no UI access escalation'}
+  if($level.level -ne 'asInvoker' -or $level.uiAccess -ne 'false'){throw 'Expected normal manager startup and no UI access escalation'}
   if(!(Test-Path (Join-Path $package 'System\READ-ME.txt'))){throw 'English guide missing'}
   if((Get-Content (Join-Path $package 'LIES-MICH.txt') -Raw) -match 'ENGLISH QUICK START / GUIDE'){throw 'German guide includes English section'}
-  Write-Host 'PASS: embedded normal UAC elevation, separate language guides.'
+  Write-Host 'PASS: embedded normal manager startup, separate language guides.'
 }finally{if(Test-Path -LiteralPath $temp){Remove-Item -LiteralPath $temp -Force}}

@@ -162,7 +162,7 @@ function Start-Companions {
     try{$c=Get-Companion $name
       if(!$c -or !$c.Exe){Write-Host "$name Autostart uebersprungen: Installation fehlt.";continue}
       $pn=if($name -eq 'EDCoPilot'){@('EDCoPilot','LaunchEDCoPilot','EDCoPilotGUI2')}else{@($name)}
-      if(!@(Get-Process -Name $pn -ErrorAction SilentlyContinue).Count){Start-UserProgram $c.Exe '' (Split-Path $c.Exe);Write-Host "$name gestartet."}
+      if(!@(Get-Process -Name $pn -ErrorAction SilentlyContinue).Count){Start-Process -FilePath $c.Exe -WorkingDirectory (Split-Path $c.Exe) -WindowStyle Normal;Write-Host "$name gestartet."}
     }catch{Write-Host "$name Start uebersprungen: $_" -ForegroundColor Yellow}
   }
 }

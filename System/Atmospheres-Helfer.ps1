@@ -197,14 +197,14 @@ function Prepare-AtmosReinstall {
   try{
     StageLinks $folder
     if(!$Standalone){CopyVerified (Join-Path $folder 'd3d11_edhm.dll') $dll}
-    Write-Host 'Neuinstallation Schritt 1: Im Original-Setup Restore previous files klicken, bestaetigen und Setup schliessen.'
-    $proc=Start-Process -FilePath $installer -WorkingDirectory (Split-Path $installer) -WindowStyle Normal -PassThru -Wait
+    Write-Host $(if($Mode -eq 'Uninstall'){'Deinstallation: Im Original-Setup Restore previous files klicken, bestaetigen und Setup schliessen.'}else{'Neuinstallation Schritt 1: Im Original-Setup Restore previous files klicken, bestaetigen und Setup schliessen.'})
+    $proc=Start-Process -FilePath $installer -Verb RunAs -WorkingDirectory (Split-Path $installer) -WindowStyle Normal -PassThru -Wait
     if((Hash $dll) -ne $referenceHash -or (Test-Path -LiteralPath $ini)){throw 'Wiederherstellung durch Originalinstaller nicht bestaetigt.'}
     RestoreLinks $folder $false
     if(Test-Path -LiteralPath $ini){Move-Item -LiteralPath $ini -Destination (Join-Path $folder 'Atmospheres.ini.vor-Neuinstallation')}
     if(!$Standalone){CopyVerified $referenceDll $chain;CopyVerified (Join-Path $folder 'd3d11.dll') $dll}
     Set-Content -LiteralPath (Join-Path $folder 'state.txt') -Value 'READY_REINSTALL' -Encoding UTF8
-    Write-Host 'Alte Atmospheres-Installation gesichert; Neuinstallation wird gestartet.' -ForegroundColor Green
+    Write-Host $(if($Mode -eq 'Uninstall'){'Alte Atmospheres-Installation gesichert und entfernt.'}else{'Alte Atmospheres-Installation gesichert; Neuinstallation wird gestartet.'}) -ForegroundColor Green
   }catch{
     RestoreLinks $folder $false
     CopyVerified (Join-Path $folder 'd3d11.dll') $dll
@@ -249,7 +249,7 @@ try {
     New-Item -ItemType Directory -Path (Split-Path $ini) -Force | Out-Null
     Set-Content -LiteralPath (Join-Path $folder 'state.txt') -Value 'SETUP_RUNNING' -Encoding UTF8
     Write-Host 'Originalinstaller wird geoeffnet. Install EDHM build klicken und Setup anschliessend schliessen.'
-    $proc=Start-Process -FilePath $installer -WorkingDirectory (Split-Path $installer) -WindowStyle Normal -PassThru -Wait
+    $proc=Start-Process -FilePath $installer -Verb RunAs -WorkingDirectory (Split-Path $installer) -WindowStyle Normal -PassThru -Wait
     $newHash=Hash $dll
     if($newHash -ne 'EFF3132EBD70C2B860EFA7F07FE5131F3E6746C7D355EF6C42A3CDF38E943488' -or !(Test-Path -LiteralPath $ini)){throw 'Installation nicht vollstaendig nachgewiesen (Abbruch oder Fehler).'}
     CopyVerified $dll (Join-Path $folder 'd3d11_atmospheres_edhm.dll')

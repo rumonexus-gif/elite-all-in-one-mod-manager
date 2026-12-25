@@ -11,9 +11,9 @@ NEU 2.4: Haken = installieren/aktualisieren/aktivieren; kein Haken = deaktiviere
 Klicke auf "Auswahl anwenden / aktualisieren". Auch alle Haken AUS ist erlaubt.
 Bestaetige mit Ja/Nein per Mausklick. Deinstallieren bleibt separat.
 1. Die komplette ZIP in einen beschreibbaren Ordner entpacken.
-2. START.exe öffnen und die normale Windows-Administratorabfrage bestätigen.
-   Der Manager benötigt Administratorrechte für Installationen.
-   Den Ordner System bitte nicht verschieben.
+2. START.exe normal öffnen. Den Ordner System bitte nicht verschieben.
+   Nur bei Installationen, Reparaturen und Deinstallationen können die
+   Original-Setups eine normale Windows-Administratorabfrage anzeigen.
 3. Links die gewünschten Mods mit Haken auswählen:
    EDHM + EDHM UI V3, ED Unofficial Patch (ED-UP), ED Atmospheres.
    Atmospheres wählt die Standalone-Ausgabe ohne EDHM oder die EDHM-Ausgabe

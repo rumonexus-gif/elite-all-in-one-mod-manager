@@ -12,7 +12,7 @@ Reinstall and uninstall remain separate. External tool ON/OFF controls auto-laun
 1. Verify the trusted official ZIP against its published SHA-256 checksum.
    If Windows blocks the verified ZIP, right-click the ZIP (not the folder),
    choose Properties, General, Unblock (if present), then extract. Do not
-   disable Windows security. Run START.exe and confirm the normal UAC prompt.
+   disable Windows security. Run START.exe normally. Administrator (UAC) prompts are only requested by installation, repair and removal steps.
 2. Select EN at the upper right for the English interface.
 3. Installed components are checked at startup. Select what you want enabled.
 4. Apply selection / update checks installed components and available releases, then downloads missing supported components from original

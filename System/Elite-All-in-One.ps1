@@ -137,37 +137,16 @@ function Show-Status{
   return $s
 }
 function Is-Complete($s){return ($s.EDHM_UI -eq '3.0.76' -and $s.UI_Path -and $s.EDUP -and $s.Launcher -and $s.EDHM -and $s.Atmospheres -and $s.Chain)}
-# Installation work is elevated; regular gameplay and external tools are
-# launched by the interactive desktop shell instead of inheriting admin rights.
-function Start-UserProgram([string]$FilePath,[string]$Arguments='', [string]$WorkingDirectory=''){
-  $identity=[Security.Principal.WindowsIdentity]::GetCurrent()
-  $principal=[Security.Principal.WindowsPrincipal]::new($identity)
-  if(!$principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)){
-    $p=@{FilePath=$FilePath;WindowStyle='Normal'}
-    if($Arguments){$p.ArgumentList=$Arguments}
-    if($WorkingDirectory){$p.WorkingDirectory=$WorkingDirectory}
-    Start-Process @p
-    return
-  }
-  try{
-    $shell=New-Object -ComObject Shell.Application
-    $windows=$shell.Windows()
-    $location=0;$locationRoot=$null;$hwnd=0
-    $desktop=$windows.FindWindowSW([ref]$location,[ref]$locationRoot,8,[ref]$hwnd,1)
-    if(!$desktop -or !$desktop.Document -or !$desktop.Document.Application){throw 'Windows Explorer desktop unavailable.'}
-    $desktop.Document.Application.ShellExecute($FilePath,$Arguments,$WorkingDirectory,'open',1)
-  }catch{throw "Normaler Programmstart nicht moeglich. Bitte das Programm direkt ueber Windows starten: $FilePath"}
-}
 function Start-CompatibleGame {
   if(Get-StandaloneState){Start-StandaloneGame;return}
   if(Test-ExternalStandalone){throw 'Externe Standalone-Ausgabe erkannt. Bitte ueber den originalen ED Atmospheres Launcher starten.'}
   $st=Get-Status
   $profile=Read-Profile
   if(!$st.Active_Atmospheres){
-    if(!$profile -and $st.Active_EDUP -and $st.Launcher){Start-UserProgram $launcherPath;Write-Host 'ED-UP Launcher geoeffnet.';return}
-    if($storeName -eq 'Steam'){Start-UserProgram 'steam://rungameid/359320';Write-Host 'Elite ueber Steam gestartet.';return}
+    if(!$profile -and $st.Active_EDUP -and $st.Launcher){Start-Process -FilePath $launcherPath -WindowStyle Normal;Write-Host 'ED-UP Launcher geoeffnet.';return}
+    if($storeName -eq 'Steam'){Start-Process 'steam://rungameid/359320';Write-Host 'Elite ueber Steam gestartet.';return}
     $fl=Join-Path (Split-Path (Split-Path $root)) 'EDLaunch.exe'
-    if(Test-Path -LiteralPath $fl){Start-UserProgram $fl;return}
+    if(Test-Path -LiteralPath $fl){Start-Process -FilePath $fl -WindowStyle Normal;return}
     throw 'Bitte Elite ueber den gewohnten Store-Launcher starten.'
   }
   if((Hash $dll) -ne $atmosHash -and (!$st.Active_EDUP -or !$st.Chain)){throw 'Atmospheres-DLL-Kette nicht korrekt; bitte reparieren.'}
@@ -197,7 +176,7 @@ function Start-CompatibleGame {
   if($checked -lt 10){throw 'Zu wenige Dateien geprueft.'}
   Write-Host "Kompatible DLL-Kette und $checked originale Klima-Helfer-Dateien verifiziert." -ForegroundColor Green
   $python=Join-Path $program 'runtime\pythonw.exe'; $launch=Join-Path $program 'helper\atmospheres_launcher.py'
-  Start-UserProgram $python ('-B "'+$launch+'"') (Split-Path $launch)
+  Start-Process -FilePath $python -ArgumentList @('-B',('"' + $launch + '"')) -WorkingDirectory (Split-Path $launch) -WindowStyle Normal
   Write-Host 'Klima-Helfer und offizieller Elite-Spielstart gestartet.'
 }
 function Require-Closed{
@@ -297,7 +276,7 @@ function Set-UIPath{
 function Register-Launcher([string]$setup){
   if((Hash $launcherPath) -eq $launcherHash -and (Test-Path -LiteralPath 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\ED-UP')){return}
   Write-Host 'Registriere den offiziellen ED-UP-Launcher.'
-  $r=Start-Process -FilePath $setup -PassThru -WindowStyle Normal
+  $r=Start-Process -FilePath $setup -Verb RunAs -PassThru -WindowStyle Normal
   for($i=0;$i -lt 30;$i++){if((Hash $launcherPath) -eq $launcherHash -and (Test-Path -LiteralPath 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\ED-UP')){break};Start-Sleep -Seconds 1}
   if((Hash $launcherPath) -ne $launcherHash -or !(Test-Path -LiteralPath 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\ED-UP')){throw 'Launcher-Registrierung nicht bestaetigt.'}
   foreach($a in Get-Process -Name 'ed-up-launcher' -ErrorAction SilentlyContinue){if($a.Path -eq $launcherPath){[void]$a.CloseMainWindow()}}
@@ -348,7 +327,7 @@ function Invoke-EDUPInstall([string]$setup,[switch]$Repair){
   Write-Host 'Installiere oder repariere ED-UP mit dem offiziellen Launcher.'
   $args=@('--update','--install','--dir',('"' + $root + '"'),'--scope','both')
   if($Repair -and $oldHash -eq $edupHash){$args=@('--update','--repair','--dir',('"' + $root + '"'))}
-  $proc=Start-Process -FilePath $setup -ArgumentList $args -Wait -PassThru -WindowStyle Hidden
+  $proc=Start-Process -FilePath $setup -ArgumentList $args -Verb RunAs -Wait -PassThru -WindowStyle Hidden
   if($proc.ExitCode -ne 0 -or (Hash $dll) -ne $edupHash){throw "ED-UP-Installation nicht bestaetigt: $($proc.ExitCode). Vorherige Dateien: $backup"}
   if($previousAtmos -and (Hash $chain) -ne $atmosHash){
     Copy-Item -LiteralPath (Join-Path $backup 'Atmospheres-Chain.dll') -Destination $chain -Force
