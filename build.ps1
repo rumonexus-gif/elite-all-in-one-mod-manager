@@ -3,7 +3,7 @@ $ErrorActionPreference = 'Stop'
 $root = Join-Path $OutputDirectory 'Elite-All-in-One-Portable'
 $system = Join-Path $root 'System'
 New-Item -ItemType Directory -Path $system -Force | Out-Null
-$allowed = @('Atmospheres-Helfer.ps1','Companion-Tools.ps1','EDHM-UI-Startprofil.json','Elite-All-in-One.ps1','Find-Elite.ps1','Launcher.cs','Mod-Activation.ps1','Mod-Uninstall.ps1','Support-Discord.txt')
+$allowed = @('Atmospheres-Helfer.ps1','Companion-Tools.ps1','EDHM-UI-Startprofil.json','Elite-All-in-One.ps1','Find-Elite.ps1','Launcher.cs','Mod-Activation.ps1','Mod-Uninstall.ps1','Mod-Apply.ps1','Support-Discord.txt')
 foreach ($name in $allowed) {
     $source = Join-Path $PSScriptRoot "System\$name"
     if (-not (Test-Path -LiteralPath $source -PathType Leaf)) { throw "Missing source: $name" }

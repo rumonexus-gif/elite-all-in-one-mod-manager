@@ -11,8 +11,8 @@ using System.Text.RegularExpressions;
 using System.Reflection;
 [assembly: AssemblyTitle("Elite All-in-One Mod Manager")]
 [assembly: AssemblyDescription("Unabhaengiger Installations- und Kompatibilitaetshelfer fuer Elite Dangerous Odyssey")]
-[assembly: AssemblyVersion("2.3.0.0")]
-[assembly: AssemblyFileVersion("2.3.0.0")]
+[assembly: AssemblyVersion("2.4.0.0")]
+[assembly: AssemblyFileVersion("2.4.0.0")]
 namespace EliteAllInOne {
   static class Program {
     [STAThread] static void Main() {
@@ -31,10 +31,12 @@ namespace EliteAllInOne {
 {"Atmospheres benötigt EDHM. ED-UP ist optional.","Atmospheres requires EDHM. ED-UP is optional."},
 {"MOD-STATUS / AKTIONS-PROTOKOLL","MOD STATUS / ACTION LOG"},
 {"Antworten","Reply"},
-{"Antwortfeld nur für Menüauswahl oder JA-Bestätigungen. Keine Passwörter eingeben.","Reply field for menu choices and YES confirmations only. Never enter passwords."},
+{"Antwortfeld nur für Ordner- oder Nummernauswahl. Bestätigungen per Klick.","Reply field for folder or numbered selection only. Confirm by clicking."},
 {"Bestand prüfen","Check installation"},
 {"Updates prüfen","Check updates"},
-{"Installieren / aktualisieren","Install / update"},
+{"Auswahl anwenden / aktualisieren","Apply selection / update"},
+{"Bestätigung","Confirmation"},
+{"Auswahl bestätigt","Selection confirmed"},
 {"Neu installieren","Reinstall"},
 {"Elite starten","Launch Elite"},
 {"Anleitung","Guide"},
@@ -51,7 +53,7 @@ namespace EliteAllInOne {
 {"Vorgang läuft","Operation running"},
 {"Vorgang läuft …","Working …"},
 {"Wird geprüft …","Checking …"},
-{"Haken wählen Aktionen aus. Zusatztools: AN/AUS = Autostart. Atmospheres benötigt EDHM.","Checkboxes select actions. Tools: ON/OFF means auto-launch. Atmospheres requires EDHM."},
+{"Haken = installieren, aktualisieren, aktivieren. Ohne Haken = deaktivieren. Zusatztools: Autostart.","Checked = install, update and enable. Unchecked = disable. Companion tools: auto-launch."},
 {"Odyssey-Ordner mit EliteDangerous64.exe auswählen","Choose the Odyssey folder containing EliteDangerous64.exe"},
 {"Bitte mindestens einen Mod auswählen.","Select at least one mod or tool."},
 {"Systemdateien fehlen. Bitte die gesamte ZIP entpacken.","System files are missing. Extract the entire ZIP."},
@@ -127,14 +129,14 @@ namespace EliteAllInOne {
     RichTextBox log;
     TextBox input;
     ProgressBar progress;
-    Button response, find, install, repair, check, updates, play, readme, enable, disable, uninstall, discord, website;
+    Button response, find, install, repair, check, updates, play, readme, uninstall, discord, website;
     Process worker;
     bool busy=false, syncing=false;
     string manualPath="";
     string root=AppDomain.CurrentDomain.BaseDirectory;
     Dictionary<string,string> flags=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
     public Manager() {
-      Text="Elite All-in-One | Mod Manager 2.3";
+      Text="Elite All-in-One | Mod Manager 2.4";
       ClientSize=new Size(1240,805); MinimumSize=new Size(1000,720); DoubleBuffered=true; ResizeRedraw=true;
       StartPosition=FormStartPosition.CenterScreen;
       BackColor=bg; ForeColor=text; Font=new Font("Segoe UI",10f);
@@ -162,8 +164,8 @@ namespace EliteAllInOne {
       cards.Controls.Add(Card("EDDiscovery","Logbuch, Reiseverlauf und 3D-Galaxiekarte. Läuft separat vom Spiel.","Zusatztool / 20.1.1",out discovery,out discoveryState));
       hintLabel=new Label{Text="Atmospheres benötigt EDHM. ED-UP ist optional.",ForeColor=dim,Font=new Font("Segoe UI",9),Dock=DockStyle.Fill,TextAlign=ContentAlignment.MiddleLeft};
       left.Controls.Add(hintLabel,0,2);middle.Controls.Add(left,0,0);
-      edhm.Checked=edup.Checked=atmos.Checked=true;
-      edhm.CheckedChanged+=delegate{SyncSelection();};edup.CheckedChanged+=delegate{SyncSelection();};atmos.CheckedChanged+=delegate{SyncSelection();};copilot.CheckedChanged+=delegate{SyncSelection();};survey.CheckedChanged+=delegate{SyncSelection();};discovery.CheckedChanged+=delegate{SyncSelection();};
+      edhm.Checked=edup.Checked=atmos.Checked=false;
+      edhm.CheckedChanged+=delegate{if(!syncing&&!edhm.Checked)atmos.Checked=false;SyncSelection();};edup.CheckedChanged+=delegate{SyncSelection();};atmos.CheckedChanged+=delegate{if(!syncing&&atmos.Checked)edhm.Checked=true;SyncSelection();};copilot.CheckedChanged+=delegate{SyncSelection();};survey.CheckedChanged+=delegate{SyncSelection();};discovery.CheckedChanged+=delegate{SyncSelection();};
       var right=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=1,RowCount=4,BackColor=panel,Padding=new Padding(14),Margin=new Padding(0)};
       right.RowStyles.Add(new RowStyle(SizeType.Absolute,34));right.RowStyles.Add(new RowStyle(SizeType.Percent,100));right.RowStyles.Add(new RowStyle(SizeType.Absolute,40));right.RowStyles.Add(new RowStyle(SizeType.Absolute,36));
       var logTitle=new Label{Text="MOD-STATUS / AKTIONS-PROTOKOLL",Font=new Font("Segoe UI",10,FontStyle.Bold),ForeColor=dim,Dock=DockStyle.Fill,TextAlign=ContentAlignment.MiddleLeft};right.Controls.Add(logTitle,0,0);
@@ -171,13 +173,13 @@ namespace EliteAllInOne {
       var reply=new TableLayoutPanel{ColumnCount=2,Dock=DockStyle.Fill,Margin=new Padding(0,8,0,0),BackColor=panel};reply.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));reply.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,98));
       input=new TextBox{Dock=DockStyle.Fill,Font=new Font("Segoe UI",10),BackColor=bg,ForeColor=text,BorderStyle=BorderStyle.FixedSingle,Enabled=false};response=Button("Antworten",false,96);response.Dock=DockStyle.Fill;response.Enabled=false;response.Click+=delegate{SendInput();};input.KeyDown+=delegate(object o,KeyEventArgs e){if(e.KeyCode==Keys.Enter){SendInput();e.SuppressKeyPress=true;}};
       reply.Controls.Add(input,0,0);reply.Controls.Add(response,1,0);right.Controls.Add(reply,0,2);
-      var helperLabel=new Label{Text="Antwortfeld nur für Menüauswahl oder JA-Bestätigungen. Keine Passwörter eingeben.",ForeColor=dim,Font=new Font("Segoe UI",8.5f),Dock=DockStyle.Fill,TextAlign=ContentAlignment.MiddleLeft};right.Controls.Add(helperLabel,0,3);middle.Controls.Add(right,1,0);
+      var helperLabel=new Label{Text="Antwortfeld nur für Ordner- oder Nummernauswahl. Bestätigungen per Klick.",ForeColor=dim,Font=new Font("Segoe UI",8.5f),Dock=DockStyle.Fill,TextAlign=ContentAlignment.MiddleLeft};right.Controls.Add(helperLabel,0,3);middle.Controls.Add(right,1,0);
       var actionGrid=new TableLayoutPanel{Dock=DockStyle.Fill,RowCount=2,ColumnCount=1,BackColor=bg,Margin=new Padding(0)};actionGrid.RowStyles.Add(new RowStyle(SizeType.Percent,50));actionGrid.RowStyles.Add(new RowStyle(SizeType.Percent,50)); var actions=new FlowLayoutPanel{Dock=DockStyle.Fill,AutoScroll=true,FlowDirection=FlowDirection.LeftToRight,WrapContents=false,Padding=new Padding(0,3,0,0),BackColor=bg,Margin=new Padding(0)};
-      check=Button("Bestand prüfen",false,144);updates=Button("Updates prüfen",false,143);install=Button("Installieren / aktualisieren",true,212);repair=Button("Neu installieren",false,160);play=Button("Elite starten",false,134);readme=Button("Anleitung",false,106);
+      check=Button("Bestand prüfen",false,144);updates=Button("Updates prüfen",false,143);install=Button("Auswahl anwenden / aktualisieren",true,275);repair=Button("Neu installieren",false,160);play=Button("Elite starten",false,134);readme=Button("Anleitung",false,106);
       actions.Controls.AddRange(new Control[]{check,updates,install,repair,play,readme});actionGrid.Controls.Add(actions,0,0);
-      var controls=new FlowLayoutPanel{Dock=DockStyle.Fill,AutoScroll=true,FlowDirection=FlowDirection.LeftToRight,WrapContents=false,BackColor=bg,Margin=new Padding(0)}; enable=Button("Aktivieren",true,146);disable=Button("Deaktivieren",false,146);uninstall=Button("Deinstallieren",false,146);discord=Button("Discord / Support",false,165);website=Button("Webseite",false,126);website.Click+=delegate{Process.Start(new ProcessStartInfo("https://elite-all-in-one-mod-manager.iwuffwuffi.chatgpt.site"){UseShellExecute=true});};controls.Controls.AddRange(new Control[]{enable,disable,uninstall,discord,website});actionGrid.Controls.Add(controls,0,1);main.Controls.Add(actionGrid,0,2);
-      enable.Click+=delegate{Run("Enable");};disable.Click+=delegate{Run("Disable");};uninstall.Click+=delegate{Run("Uninstall");};discord.Click+=delegate{try{string f=Path.Combine(root,"System","Support-Discord.txt");string url=File.Exists(f)?File.ReadAllText(f).Trim():"";Uri u;if(!Uri.TryCreate(url,UriKind.Absolute,out u)||u.Scheme!="https"||(u.Host!="discord.gg"&&u.Host!="discord.com")){MessageBox.Show(this,T("Support-Link noch nicht eingerichtet."),"Discord / Support");return;}Process.Start(new ProcessStartInfo(url){UseShellExecute=true});}catch(Exception e){Append("Discord: "+e.Message+"\n",orange);}};
-      check.Click+=delegate{Run("Check");};updates.Click+=delegate{Run("Updates");};install.Click+=delegate{Run("Install");};repair.Click+=delegate{if(HasSelection() && MessageBox.Show(this,T("Die ausgewählten Mods werden erneut eingerichtet. Vorhandene Einstellungen werden gesichert. Bei Atmospheres muss dessen offizieller Setup-Dialog die vorige Installation wiederherstellen, bevor neu installiert wird. Nicht ausgewählte Mods bleiben erhalten.\n\nFortfahren?"),T("Neuinstallation bestätigen"),MessageBoxButtons.YesNo,MessageBoxIcon.Question)==DialogResult.Yes)Run("Reinstall");};
+      var controls=new FlowLayoutPanel{Dock=DockStyle.Fill,AutoScroll=true,FlowDirection=FlowDirection.LeftToRight,WrapContents=false,BackColor=bg,Margin=new Padding(0)}; uninstall=Button("Deinstallieren",false,146);discord=Button("Discord / Support",false,165);website=Button("Webseite",false,126);website.Click+=delegate{Process.Start(new ProcessStartInfo("https://elite-all-in-one-mod-manager.iwuffwuffi.chatgpt.site"){UseShellExecute=true});};controls.Controls.AddRange(new Control[]{uninstall,discord,website});actionGrid.Controls.Add(controls,0,1);main.Controls.Add(actionGrid,0,2);
+      uninstall.Click+=delegate{Run("Uninstall");};discord.Click+=delegate{try{string f=Path.Combine(root,"System","Support-Discord.txt");string url=File.Exists(f)?File.ReadAllText(f).Trim():"";Uri u;if(!Uri.TryCreate(url,UriKind.Absolute,out u)||u.Scheme!="https"||(u.Host!="discord.gg"&&u.Host!="discord.com")){MessageBox.Show(this,T("Support-Link noch nicht eingerichtet."),"Discord / Support");return;}Process.Start(new ProcessStartInfo(url){UseShellExecute=true});}catch(Exception e){Append("Discord: "+e.Message+"\n",orange);}};
+      check.Click+=delegate{Run("Check");};updates.Click+=delegate{Run("Updates");};install.Click+=delegate{Run("Apply");};repair.Click+=delegate{if(HasSelection() && MessageBox.Show(this,T("Die ausgewählten Mods werden erneut eingerichtet. Vorhandene Einstellungen werden gesichert. Bei Atmospheres muss dessen offizieller Setup-Dialog die vorige Installation wiederherstellen, bevor neu installiert wird. Nicht ausgewählte Mods bleiben erhalten.\n\nFortfahren?"),T("Neuinstallation bestätigen"),MessageBoxButtons.YesNo,MessageBoxIcon.Question)==DialogResult.Yes)Run("Reinstall");};
       play.Click+=delegate{Run("Play");};readme.Click+=delegate{try{Process.Start(new ProcessStartInfo(Path.Combine(root,"LIES-MICH.txt")){UseShellExecute=true});}catch(Exception e){Append("Anleitung: "+e.Message+"\n",orange);}};
       var footer=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=2,RowCount=2,Margin=new Padding(0),BackColor=bg};
       footer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));footer.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,353));footer.RowStyles.Add(new RowStyle(SizeType.Absolute,22));footer.RowStyles.Add(new RowStyle(SizeType.Absolute,11));
@@ -201,8 +203,8 @@ namespace EliteAllInOne {
     void SyncSelection(){
       if(syncing)return;syncing=true;
       edhm.Enabled=!busy;
-      hintLabel.Text=T("Haken wählen Aktionen aus. Zusatztools: AN/AUS = Autostart. Atmospheres benötigt EDHM.");
-      if(!busy){install.Enabled=repair.Enabled=enable.Enabled=disable.Enabled=uninstall.Enabled=HasSelection();}syncing=false;
+      hintLabel.Text=T("Haken = installieren, aktualisieren, aktivieren. Ohne Haken = deaktivieren. Zusatztools: Autostart.");
+      if(!busy){install.Enabled=true;repair.Enabled=uninstall.Enabled=HasSelection();}syncing=false;
     }
     bool HasSelection(){return edhm.Checked||edup.Checked||atmos.Checked||copilot.Checked||survey.Checked||discovery.Checked;}
     string Selection(){var s=new List<string>();if(edhm.Checked)s.Add("EDHM");if(edup.Checked)s.Add("EDUP");if(atmos.Checked)s.Add("Atmospheres");if(copilot.Checked)s.Add("EDCoPilot");if(survey.Checked)s.Add("SrvSurvey");if(discovery.Checked)s.Add("EDDiscovery");return String.Join(",",s);}
@@ -210,7 +212,7 @@ namespace EliteAllInOne {
       using(var f=new FolderBrowserDialog{Description=T("Odyssey-Ordner mit EliteDangerous64.exe auswählen"),ShowNewFolderButton=false}){if(f.ShowDialog(this)==DialogResult.OK){manualPath=f.SelectedPath;pathLabel.Text=manualPath;Run("Check");}}
     }
     void SetBusy(bool value,string stage){
-      busy=value;check.Enabled=updates.Enabled=play.Enabled=find.Enabled=readme.Enabled=discord.Enabled=website.Enabled=!value;install.Enabled=repair.Enabled=enable.Enabled=disable.Enabled=uninstall.Enabled=!value&&HasSelection();
+      busy=value;check.Enabled=updates.Enabled=play.Enabled=find.Enabled=readme.Enabled=discord.Enabled=website.Enabled=!value;install.Enabled=!value;repair.Enabled=uninstall.Enabled=!value&&HasSelection();
       edup.Enabled=atmos.Enabled=copilot.Enabled=survey.Enabled=discovery.Enabled=!value;edhm.Enabled=!value;input.Enabled=response.Enabled=value;
       progress.Style=value?ProgressBarStyle.Marquee:ProgressBarStyle.Continuous;progress.MarqueeAnimationSpeed=value?30:0;progress.Value=0;progressLabel.Text=T(stage);language.Enabled=!value;
     }
@@ -221,7 +223,7 @@ namespace EliteAllInOne {
       string script=Path.Combine(root,"System","Elite-All-in-One.ps1");
       if(!File.Exists(script)){Append(T("Systemdateien fehlen. Bitte die gesamte ZIP entpacken.")+"\n",orange);return;}
       string exe=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows),"System32","WindowsPowerShell","v1.0","powershell.exe");
-      string args="-NoProfile -ExecutionPolicy RemoteSigned -File "+Quote(script)+" -Mode "+mode+" -Components "+Quote(Selection());
+      string args="-NoProfile -ExecutionPolicy RemoteSigned -File "+Quote(script)+" -Gui -Mode "+mode+" -Components "+Quote(HasSelection()?Selection():"NONE");
       if(!String.IsNullOrEmpty(manualPath))args+=" -GamePath "+Quote(manualPath);
       log.Clear();flags.Clear();Append(">> "+mode+" | Auswahl: "+Selection()+"\n\n",orange);
       SetBusy(true,"Vorgang läuft …");
@@ -234,8 +236,24 @@ namespace EliteAllInOne {
         if(!worker.Start())throw new Exception("PowerShell konnte nicht gestartet werden.");
         worker.BeginOutputReadLine();worker.BeginErrorReadLine();
         var current=worker;
-        Task.Run(delegate{current.WaitForExit();int code=current.ExitCode;if(!IsDisposed)BeginInvoke(new Action(delegate{if(worker!=current)return;Append("\n"+T(code==0?"Vorgang abgeschlossen.":"Vorgang gestoppt. Vorhandene Einstellungen prüfen und die Meldung beachten.")+"\n",code==0?green:orange);worker=null;current.Dispose();SetBusy(false,code==0?"Bereit":"Bitte Meldung beachten");SyncSelection();}));});
+        Task.Run(delegate{current.WaitForExit();int code=current.ExitCode;if(!IsDisposed)BeginInvoke(new Action(delegate{if(worker!=current)return;Append("\n"+T(code==0?"Vorgang abgeschlossen.":"Vorgang gestoppt. Vorhandene Einstellungen prüfen und die Meldung beachten.")+"\n",code==0?green:orange);worker=null;current.Dispose();SetBusy(false,code==0?"Bereit":"Bitte Meldung beachten");if(code==0&&(mode=="Check"||mode=="Apply"||mode=="Uninstall"||mode=="Reinstall"))SyncFromStatus();SyncSelection();}));});
       }catch(Exception e){Append("STOP: "+e.Message+"\n",orange);SetBusy(false,"Fehler");}
+    }
+    void SyncFromStatus(){
+      if(!flags.ContainsKey("Active_EDHM")||!flags.ContainsKey("Active_EDUP")||!flags.ContainsKey("Active_Atmospheres"))return;
+      syncing=true;edhm.Checked=Ok("Active_EDHM");edup.Checked=Ok("Active_EDUP");atmos.Checked=Ok("Active_Atmospheres");copilot.Checked=Ok("Active_EDCoPilot");survey.Checked=Ok("Active_SrvSurvey");discovery.Checked=Ok("Active_EDDiscovery");syncing=false;
+    }
+    string ConfirmText(string s){
+      if(!english)return s;
+      return s.Replace("Auswahl anwenden?","Apply selection?").Replace("AN / Install / Update","ON / Install / Update").Replace(" : AUS"," : OFF").Replace("nicht ausgewaehlte Mods bleiben installiert.","unselected mods remain installed.").Replace("Geplante Aktivierung:","Planned activation:").Replace(" : AN"," : ON").Replace("Wirklich deinstallieren?","Really uninstall?").Replace("Zusatztool-Aktion bestaetigen:","Confirm companion action:").Replace("EDCoPilot Nutzungsdaten (Commander-Name, Clientversion und Nutzungsstatistik) akzeptieren?","Accept EDCoPilot usage reporting (commander name, client version and usage statistics)?").Replace("Gesichert auf EDHM/Atmospheres umstellen?","Switch to EDHM/Atmospheres with backup?").Replace("Originale EDHM-DLL einsetzen und vorherige Datei sichern?","Install the original EDHM DLL and back up the previous file?");
+    }
+    void HandleConfirmation(string question){
+      var current=worker;if(current==null||current.HasExited)return;
+      input.Enabled=response.Enabled=false;
+      var result=MessageBox.Show(this,ConfirmText(question).Replace(" | ","\n"),T("Bestätigung"),MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2);
+      if(worker!=current||current.HasExited)return;
+      try{current.StandardInput.WriteLine(result==DialogResult.Yes?"JA":"NEIN");current.StandardInput.Flush();}catch(Exception e){Append("Antwort: "+e.Message+"\n",orange);}
+      input.Enabled=response.Enabled=busy;
     }
     void SendInput(){
       if(worker==null||worker.HasExited)return;
@@ -244,6 +262,7 @@ namespace EliteAllInOne {
     }
     void PostLine(string s,bool error){
       if(IsDisposed)return;try{BeginInvoke(new Action(delegate{
+        if(s.StartsWith("##CONFIRM##")){HandleConfirmation(s.Substring(11));return;}
         Append(s+"\n",error||s.StartsWith("STOP:")?orange:s.Contains("Vorhanden / OK")?green:text);
         if(s.StartsWith("Gefunden:"))pathLabel.Text=TranslateLog(s);
         var match=Regex.Match(s,@"^(EDHM_UI|UI_Path|EDUP|Launcher|EDHM|Atmospheres|Chain|Active_EDHM|Active_EDUP|Active_Atmospheres|EDCoPilot|SrvSurvey|EDDiscovery|Active_EDCoPilot|Active_SrvSurvey|Active_EDDiscovery)\s+(.+)$");

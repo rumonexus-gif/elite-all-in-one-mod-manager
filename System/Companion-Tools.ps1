@@ -71,8 +71,7 @@ function Install-Companion([string]$name,[bool]$force){
   Require-CompanionClosed $name
   if($name -eq 'EDCoPilot'){
     Write-Host 'EDCoPilot meldet laut Anbieter beim Start Commander-Name und Clientversion sowie beim Beenden Nutzungsstatistik. Siehe https://www.razzafrag.com/'
-    Write-Host 'Wenn du diese Meldungen akzeptierst: JA im Antwortfeld. Sonst NEIN.'
-    if((Read-Host 'EDCoPilot installieren?') -ne 'JA'){Write-Host 'EDCoPilot uebersprungen.';return}
+    if(!$script:CopilotConsent -and !(Confirm-Manager 'EDCoPilot Nutzungsdaten (Commander-Name, Clientversion und Nutzungsstatistik) akzeptieren?')){Write-Host 'EDCoPilot uebersprungen.';return}
   }
   if($c -and !$c.Managed -and $d.Type -eq 'zip'){
     Write-Host "$name wurde extern installiert. Bitte ueber den Originalinstaller aktualisieren.";return
@@ -117,8 +116,7 @@ function Invoke-CompanionAction([string]$mode,[string[]]$names){
     if($mode -eq 'Uninstall'){Write-Host 'Portable Zusatztools werden in eine Sicherung verschoben. Externe Installationen nur ueber eindeutige Windows-MSI-Deinstallation; sonst Windows-Einstellungen.'}
     else{Write-Host 'AN/AUS steuert den gemeinsamen Start mit Elite, nicht den Aufruf ausserhalb des Managers. Laufende Programme werden nicht zwangsweise beendet.'}
     if($mode -eq 'Enable' -and $names -contains 'EDCoPilot'){Write-Host 'EDCoPilot meldet laut Anbieter beim Start Commander-Name und Clientversion sowie beim Beenden Nutzungsstatistik. Siehe https://www.razzafrag.com/'}
-    Write-Host 'JA im Antwortfeld bestaetigt, NEIN bricht ab.'
-    if((Read-Host 'Zusatztool-Aktion bestaetigen') -ne 'JA'){return}
+    if(!(Confirm-Manager ('Zusatztool-Aktion bestaetigen: '+$mode+' / '+($names -join ', ')))){return}
   }
   foreach($name in $names){
     switch($mode){

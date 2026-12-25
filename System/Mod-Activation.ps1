@@ -78,7 +78,7 @@ function Set-ProfileChain([string]$file,[string]$value){
   [IO.File]::WriteAllText($file,[regex]::Replace($raw,$pattern,("real_dll = "+$value)),[Text.UTF8Encoding]::new($false))
   if((Read-ChainValue $file) -ne $value){throw 'Ketten-Konfiguration nicht bestaetigt.'}
 }
-function Set-ModActivation([bool]$enable,[string[]]$names){
+function Set-ModActivation([bool]$enable,[string[]]$names,[switch]$exact,[switch]$alreadyConfirmed){
   Require-Closed
   if(@(Get-Process -Name pythonw -ErrorAction SilentlyContinue|Where-Object {$_.Path -like '*ED Atmospheres EDHM*'}).Count){throw 'Bitte auch den Atmospheres-Klimahelfer schliessen.'}
   $old=Read-Profile
@@ -86,6 +86,7 @@ function Set-ModActivation([bool]$enable,[string[]]$names){
   $a=Get-Activation
   $installed=@{EDHM=[bool]$status.EDHM;EDUP=[bool]$status.EDUP;Atmospheres=[bool]$status.Atmospheres}
   $desired=@{EDHM=[bool]$a.EDHM;EDUP=[bool]$a.EDUP;Atmospheres=[bool]$a.Atmospheres}
+  if($exact){foreach($n in @('EDHM','EDUP','Atmospheres')){$desired[$n]=$false}}
   foreach($n in $names){
     if($enable -and !$installed[$n]){throw "$n ist nicht installiert. Bitte zuerst installieren."}
     $desired[$n]=$enable -and $installed[$n]
@@ -96,8 +97,7 @@ function Set-ModActivation([bool]$enable,[string[]]$names){
   Write-Host ("Geplante Aktivierung: "+($plan -join ' | ')) -ForegroundColor Cyan
   if(!$desired.EDUP -and $installed.EDUP){Write-Host 'ED-UP-Grafik-Hook und VR-Hook werden deaktiviert. Installierte Upscaling-Bibliotheken bleiben erhalten.'}
   if($desired.EDHM -eq $a.EDHM -and $desired.EDUP -eq $a.EDUP -and $desired.Atmospheres -eq $a.Atmospheres){Write-Host 'Auswahl ist bereits so eingestellt.';return}
-  Write-Host 'Zum Bestaetigen JA im Antwortfeld eingeben; zum Abbruch NEIN.' -ForegroundColor Yellow
-  if((Read-Host 'Aenderung jetzt ausfuehren? JA eingeben') -ne 'JA'){Write-Host 'Abgebrochen. Keine Aenderung.';return}
+  if(!$alreadyConfirmed -and !(Confirm-Manager ('Geplante Aktivierung: '+($plan -join ' | ')))){Write-Host 'Abgebrochen. Keine Aenderung.';return}
   Require-Closed
   foreach($path in $dll,$chain,$ini,$vrFile,$vrOriginal,$cfg,(Join-Path (Split-Path $cfg) 'edup-flat.ini')){Test-ProfileLeaf $path}
   $h=Hash $dll;$c=Hash $chain

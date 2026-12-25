@@ -1,8 +1,11 @@
-ELITE DANGEROUS - ALL-IN-ONE MOD MANAGER
-Version 2.3.1 (Support-Update; Programm 2.3) | 25.12.2026
+﻿ELITE DANGEROUS - ALL-IN-ONE MOD MANAGER
+Version 2.4 | 25.12.2026
 Experimenteller, inoffizieller Windows-Kompatibilitätshelfer
 
 KURZSTART
+NEU 2.4: Haken = installieren/aktualisieren/aktivieren; kein Haken = deaktivieren.
+Klicke auf "Auswahl anwenden / aktualisieren". Auch alle Haken AUS ist erlaubt.
+Bestaetige mit Ja/Nein per Mausklick. Deinstallieren bleibt separat.
 1. Die komplette ZIP in einen beschreibbaren Ordner entpacken.
 2. START.exe öffnen. Den Ordner System bitte nicht verschieben.
 3. Links die gewünschten Mods mit Haken auswählen:
@@ -131,6 +134,9 @@ Webseite: https://elite-all-in-one-mod-manager.iwuffwuffi.chatgpt.site
 KI-unterstützt entwickelt. Original-Modrechte verbleiben bei den Urhebern.
 
 ENGLISH QUICK START / GUIDE
+NEW 2.4: Checked = install/update/enable; unchecked = disable, not uninstall.
+Click Apply selection / update. All unchecked is valid. Confirm by clicking Yes/No.
+Reinstall and uninstall remain separate. Companion ON/OFF controls auto-launch.
 1. Extract the entire ZIP into a writable folder and run START.exe.
 2. Select EN at the upper right for the English interface.
 3. Check installed components, select only what you want to install or change.

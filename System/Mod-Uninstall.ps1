@@ -10,8 +10,7 @@ function Remove-SelectedMods([string[]]$names){
   if($removeHM -and $st.Atmospheres){Write-Host 'EDHM wird von Atmospheres benoetigt; Atmospheres wird zuerst entfernt.'}
   Write-Host ('Deinstallation: '+(@(if($removeAtmos){'Atmospheres'};if($removeHM){'EDHM + EDHM UI'};if($removeUP){'ED-UP + Launcher'}) -join ', ')) -ForegroundColor Cyan
   Write-Host 'HUD-Themes, persoenliche Einstellungen und Sicherungen bleiben erhalten. Die EDHM UI / ED-UP Launcher-App gilt fuer den ganzen Windows-Benutzer.'
-  Write-Host 'Zum Bestaetigen JA im Antwortfeld eingeben; zum Abbruch NEIN.' -ForegroundColor Yellow
-  if((Read-Host 'Wirklich deinstallieren? JA eingeben') -ne 'JA'){Write-Host 'Abgebrochen. Keine Aenderung.';return}
+  if(!(Confirm-Manager ('Wirklich deinstallieren? '+(@(if($removeAtmos){'Atmospheres'};if($removeHM){'EDHM + EDHM UI'};if($removeUP){'ED-UP + Launcher'}) -join ', ')))){Write-Host 'Abgebrochen. Keine Aenderung.';return}
   Require-Closed
   $backup=Join-Path $profilePath ('Deinstallation-'+(Get-Date -Format yyyyMMdd-HHmmss)+'-'+[guid]::NewGuid().ToString('N').Substring(0,6))
   New-Item -ItemType Directory -Path $backup -Force|Out-Null

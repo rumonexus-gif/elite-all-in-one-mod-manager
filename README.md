@@ -11,7 +11,7 @@ Unofficial experimental Windows companion manager for **Elite Dangerous: Odyssey
 ## Features
 
 - Detect the local Odyssey installation, check versions, download original releases and verify pinned SHA-256 digests.
-- Install, repair, enable and disable the supported graphics mod combinations without automatically uninstalling unselected components.
+- Apply a desired profile: checked components are installed/updated and enabled; unchecked components are disabled, not uninstalled.
 - Separate explicit uninstall operation with backups and confirmation.
 - Optional companion applications and auto-launch settings.
 - German/English graphical interface, scrollable cards and action log.
@@ -31,7 +31,7 @@ Six valid graphics activation combinations were tested on copies of original fil
 
 ## Quick start
 
-Extract the complete ZIP, open START.exe and select your language. Check the existing installation before making changes. Close Elite and associated launchers before switching graphics components. Select the components, choose an action and confirm with YES/NO or JA/NEIN when prompted. Read the included `LIES-MICH.txt` for the detailed bilingual guide.
+Extract the complete ZIP, open START.exe and select your language. Check the existing installation before making changes. Close Elite and associated launchers before switching graphics components. Set checkboxes to your desired enabled components, then click Apply selection / update. Confirm with a Yes/No dialog; unchecked components remain installed. Reinstall and Uninstall remain separate actions for selected components. Companion switches control auto-launch. Only known compatible package versions are installed. Read the included `LIES-MICH.txt` for the detailed bilingual guide.
 
 The current publicly distributed binary is unsigned. Windows may show a security warning. Only run software whose source you have reviewed and verified; do not disable Windows security features. A publicly trusted code-signing process is being evaluated, but is not yet available.
 

@@ -1,6 +1,13 @@
-﻿param([ValidateSet('Menu','Check','Install','Prepare','Play','Updates','Reinstall','Enable','Disable','Uninstall')][string]$Mode='Menu',[string]$GamePath='', [string]$Store='', [string]$Components='EDHM,EDUP,Atmospheres')
+﻿param([ValidateSet('Menu','Check','Install','Prepare','Play','Updates','Reinstall','Enable','Disable','Uninstall','Apply')][string]$Mode='Menu',[string]$GamePath='', [string]$Store='', [string]$Components='EDHM,EDUP,Atmospheres',[switch]$Gui)
 $ErrorActionPreference='Stop'
 [Console]::OutputEncoding=[Text.UTF8Encoding]::new($false);$OutputEncoding=[Console]::OutputEncoding
+function Confirm-Manager([string]$question){
+  if($Gui){
+    [Console]::WriteLine("##CONFIRM##"+$question)
+    return ([Console]::ReadLine() -eq 'JA')
+  }
+  return ((Read-Host ($question+' [JA/NEIN]')) -eq 'JA')
+}
 . (Join-Path $PSScriptRoot 'Find-Elite.ps1')
 $selection=Resolve-EliteInstall $GamePath $Store
 $root=$selection.Path
@@ -78,7 +85,7 @@ function Repair-ChainSettings{
     if($v -notin @('','none','d3d11_edhm.dll')){
       Write-Host "Abweichende Einstellung in $(Split-Path $file -Leaf): $v" -ForegroundColor Yellow
       Write-Host 'Damit im Flachbildmodus EDHM und Atmospheres aktiv sind, muss diese Einstellung auf d3d11_edhm.dll zeigen. Eine andere Grafik-DLL kann dadurch deaktiviert werden.'
-      if((Read-Host 'Gesichert auf EDHM/Atmospheres umstellen? JA eingeben') -ne 'JA'){throw 'Andere Grafik-Konfiguration bleibt unveraendert.'}
+      if(!(Confirm-Manager 'Gesichert auf EDHM/Atmospheres umstellen?')){throw 'Andere Grafik-Konfiguration bleibt unveraendert.'}
     }
     $backup=$file+'.vor-AllInOne-'+(Get-Date -Format yyyyMMdd-HHmmss)+'-'+[guid]::NewGuid().ToString('N').Substring(0,6)
     Copy-Item -LiteralPath $file -Destination $backup
@@ -188,7 +195,7 @@ function Install-Base([string]$zip){
     Write-Host "Abweichende EDHM-DLL: $($old.ProductName) $($old.FileVersion) / $oldHash" -ForegroundColor Yellow
     if(!$knownEDHM){
       Write-Host 'Diese DLL koennte zu einem anderen Grafikmod gehoeren. Sie wird nur nach ausdruecklicher Freigabe durch die originale EDHM-DLL ersetzt und vorher gesichert.'
-      if((Read-Host 'Originale EDHM-DLL einsetzen? JA eingeben') -ne 'JA'){throw 'Vorhandene DLL bleibt unveraendert.'}
+      if(!(Confirm-Manager 'Originale EDHM-DLL einsetzen und vorherige Datei sichern?')){throw 'Vorhandene DLL bleibt unveraendert.'}
     }
   }
   $backup=Join-Path $PSScriptRoot ('Backups\EDHM-Basis-Reparatur-'+(Get-Date -Format yyyyMMdd-HHmmss)+'-'+[guid]::NewGuid().ToString('N').Substring(0,8))
@@ -325,27 +332,11 @@ function Invoke-EDUPInstall([string]$setup,[switch]$Repair){
     if((Hash $chain) -ne $atmosHash){throw 'Atmospheres-DLL konnte nicht wieder eingebunden werden.'}
   }
 }
-. (Join-Path $PSScriptRoot 'Mod-Activation.ps1')
-. (Join-Path $PSScriptRoot 'Mod-Uninstall.ps1')
-. (Join-Path $PSScriptRoot 'Companion-Tools.ps1')
-try{
-  if(!(Test-Path -LiteralPath (Join-Path $root 'EliteDangerous64.exe'))){throw 'Odyssey-Spielordner nicht gefunden.'}
-  $selected=@($Components -split ','|ForEach-Object {$_.Trim()}|Where-Object {$_})
-  if(@($selected|Where-Object {$_ -notin @('EDHM','EDUP','Atmospheres','EDCoPilot','SrvSurvey','EDDiscovery')}).Count){throw 'Ungueltige Mod-Auswahl.'}
-  $extras=@($selected|Where-Object {$_ -in @('EDCoPilot','SrvSurvey','EDDiscovery')})
-  $selected=@($selected|Where-Object {$_ -in @('EDHM','EDUP','Atmospheres')})
+function Install-SelectedGraphics([string]$Mode,[string[]]$selected){
   $wantAtmos=$selected -contains 'Atmospheres'
   $wantEDHM=($selected -contains 'EDHM') -or $wantAtmos
   $wantEDUP=$selected -contains 'EDUP'
-  if($Mode -eq 'Menu'){throw 'Bitte das grafische Programm START.exe verwenden.'}
-  if($Mode -eq 'Updates'){Check-Updates;Invoke-CompanionAction 'Updates' @($companionCatalog.Keys);return}
-  if($Mode -eq 'Play'){Start-CompatibleGame;Start-Companions;return}
-  if($extras.Count -and $Mode -in @('Enable','Disable','Uninstall','Install','Reinstall','Prepare')){Invoke-CompanionAction $Mode $extras;if(!$selected.Count){$null=Show-Status;return}}
-  if($Mode -in @('Enable','Disable')){if(!$selected.Count){throw 'Bitte mindestens einen Mod auswaehlen.'};Set-ModActivation ($Mode -eq 'Enable') $selected;$null=Show-Status;return}
-  if($Mode -eq 'Uninstall'){Remove-SelectedMods $selected;$null=Show-Status;return}
-  if($Mode -in @('Install','Reinstall') -and (Read-Profile)){throw 'Deaktivierte Mods sind weiterhin installiert. Bitte fuer Installation/Neuinstallation zuerst alle vorhandenen Mods aktivieren.'}
-  $status=Show-Status
-  if($Mode -eq 'Check'){if($selected.Count -and (Is-SelectedComplete $status)){Write-Host 'Gewaehlte Komponenten sind korrekt eingerichtet.' -ForegroundColor Green};return}
+  $status=Get-Status
   if(!$wantEDHM -and !$wantEDUP -and !$wantAtmos){throw 'Bitte mindestens einen Mod auswaehlen.'}
   if($wantAtmos -and !($selected -contains 'EDHM')){Write-Host 'Atmospheres benoetigt EDHM 23.00; EDHM wird automatisch beruecksichtigt.'}
   $force=$Mode -eq 'Reinstall'
@@ -406,6 +397,31 @@ try{
   $status=Show-Status
   if(!(Is-SelectedComplete $status)){throw 'Nicht alle ausgewaehlten Komponenten sind bestaetigt.'}
   Write-Host 'Auswahl installiert und geprueft. Abgewaehlte Mods wurden nicht deinstalliert.' -ForegroundColor Green
+}
+. (Join-Path $PSScriptRoot 'Mod-Activation.ps1')
+. (Join-Path $PSScriptRoot 'Mod-Uninstall.ps1')
+. (Join-Path $PSScriptRoot 'Companion-Tools.ps1')
+. (Join-Path $PSScriptRoot 'Mod-Apply.ps1')
+try{
+  if(!(Test-Path -LiteralPath (Join-Path $root 'EliteDangerous64.exe'))){throw 'Odyssey-Spielordner nicht gefunden.'}
+  $selected=@($Components -split ','|ForEach-Object {$_.Trim()}|Where-Object {$_ -and $_ -ne 'NONE'})
+  if(@($selected|Where-Object {$_ -notin @('EDHM','EDUP','Atmospheres','EDCoPilot','SrvSurvey','EDDiscovery')}).Count){throw 'Ungueltige Mod-Auswahl.'}
+  $extras=@($selected|Where-Object {$_ -in @('EDCoPilot','SrvSurvey','EDDiscovery')})
+  $selected=@($selected|Where-Object {$_ -in @('EDHM','EDUP','Atmospheres')})
+  $wantAtmos=$selected -contains 'Atmospheres'
+  $wantEDHM=($selected -contains 'EDHM') -or $wantAtmos
+  $wantEDUP=$selected -contains 'EDUP'
+  if($Mode -eq 'Apply'){Invoke-DesiredProfile $selected $extras;return}
+  if($Mode -eq 'Menu'){throw 'Bitte das grafische Programm START.exe verwenden.'}
+  if($Mode -eq 'Updates'){Check-Updates;Invoke-CompanionAction 'Updates' @($companionCatalog.Keys);return}
+  if($Mode -eq 'Play'){Start-CompatibleGame;Start-Companions;return}
+  if($extras.Count -and $Mode -in @('Enable','Disable','Uninstall','Install','Reinstall','Prepare')){Invoke-CompanionAction $Mode $extras;if(!$selected.Count){$null=Show-Status;return}}
+  if($Mode -in @('Enable','Disable')){if(!$selected.Count){throw 'Bitte mindestens einen Mod auswaehlen.'};Set-ModActivation ($Mode -eq 'Enable') $selected;$null=Show-Status;return}
+  if($Mode -eq 'Uninstall'){Remove-SelectedMods $selected;$null=Show-Status;return}
+  if($Mode -in @('Install','Reinstall') -and (Read-Profile)){throw 'Deaktivierte Mods sind weiterhin installiert. Bitte fuer Installation/Neuinstallation zuerst alle vorhandenen Mods aktivieren.'}
+  $status=Show-Status
+  if($Mode -eq 'Check'){if($selected.Count -and (Is-SelectedComplete $status)){Write-Host 'Gewaehlte Komponenten sind korrekt eingerichtet.' -ForegroundColor Green};return}
+  Install-SelectedGraphics $Mode $selected
 }catch{Write-Host "STOP: $_" -ForegroundColor Red;exit 1}
 
 
