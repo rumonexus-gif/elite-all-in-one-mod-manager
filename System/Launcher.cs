@@ -143,7 +143,7 @@ namespace EliteAllInOne {
     Dictionary<string,string> flags=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
     public Manager() {
       Text="Elite All-in-One | Mod Manager 2.5";
-      Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+      Icon=System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);
       ClientSize=new Size(1240,805); MinimumSize=new Size(1000,720); DoubleBuffered=true; ResizeRedraw=true;
       StartPosition=FormStartPosition.CenterScreen;
       BackColor=bg; ForeColor=text; Font=new Font("Segoe UI",10f);
