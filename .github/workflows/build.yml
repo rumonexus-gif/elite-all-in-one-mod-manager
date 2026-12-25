@@ -17,6 +17,9 @@ jobs:
       - name: Test desired profile orchestration
         shell: powershell
         run: .\tests\DesiredProfile.Tests.ps1
+      - name: Verify status parsing
+        shell: powershell
+        run: .\tests\StatusParser.Tests.ps1
       - name: Upload unsigned manager
         uses: actions/upload-artifact@v4
         with:

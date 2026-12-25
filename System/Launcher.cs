@@ -11,8 +11,8 @@ using System.Text.RegularExpressions;
 using System.Reflection;
 [assembly: AssemblyTitle("Elite All-in-One Mod Manager")]
 [assembly: AssemblyDescription("Unabhaengiger Installations- und Kompatibilitaetshelfer fuer Elite Dangerous Odyssey")]
-[assembly: AssemblyVersion("2.4.0.0")]
-[assembly: AssemblyFileVersion("2.4.0.0")]
+[assembly: AssemblyVersion("2.4.1.0")]
+[assembly: AssemblyFileVersion("2.4.1.0")]
 namespace EliteAllInOne {
   static class Program {
     [STAThread] static void Main() {
@@ -136,7 +136,7 @@ namespace EliteAllInOne {
     string root=AppDomain.CurrentDomain.BaseDirectory;
     Dictionary<string,string> flags=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
     public Manager() {
-      Text="Elite All-in-One | Mod Manager 2.4";
+      Text="Elite All-in-One | Mod Manager 2.4.1";
       ClientSize=new Size(1240,805); MinimumSize=new Size(1000,720); DoubleBuffered=true; ResizeRedraw=true;
       StartPosition=FormStartPosition.CenterScreen;
       BackColor=bg; ForeColor=text; Font=new Font("Segoe UI",10f);
@@ -265,9 +265,17 @@ namespace EliteAllInOne {
         if(s.StartsWith("##CONFIRM##")){HandleConfirmation(s.Substring(11));return;}
         Append(s+"\n",error||s.StartsWith("STOP:")?orange:s.Contains("Vorhanden / OK")?green:text);
         if(s.StartsWith("Gefunden:"))pathLabel.Text=TranslateLog(s);
-        var match=Regex.Match(s,@"^(EDHM_UI|UI_Path|EDUP|Launcher|EDHM|Atmospheres|Chain|Active_EDHM|Active_EDUP|Active_Atmospheres|EDCoPilot|SrvSurvey|EDDiscovery|Active_EDCoPilot|Active_SrvSurvey|Active_EDDiscovery)\s+(.+)$");
-        if(match.Success){flags[match.Groups[1].Value]=match.Groups[2].Value;RefreshBadges();}
+        string key,value;
+        if(TryParseStatus(s,out key,out value)){flags[key]=value;RefreshBadges();}
       }));}catch{}
+    }
+    public static bool TryParseStatus(string row,out string key,out string value){
+      key=null;value=null;
+      // Only status lines may overwrite a status, never informational version lines.
+      var m=Regex.Match(row,@"^(EDHM_UI|UI_Path|EDUP|Launcher|EDHM|Atmospheres|Chain|Active_EDHM|Active_EDUP|Active_Atmospheres|EDCoPilot|SrvSurvey|EDDiscovery|Active_EDCoPilot|Active_SrvSurvey|Active_EDDiscovery)\s+(Vorhanden / OK|Fehlt / pruefen|Fehlt|Aus|True|False|[0-9]+(?:\.[0-9]+){1,3})\s*$");
+      if(!m.Success)return false;
+      if(Regex.IsMatch(m.Groups[2].Value,@"^[0-9]")&&m.Groups[1].Value!="EDHM_UI")return false;
+      key=m.Groups[1].Value;value=m.Groups[2].Value;return true;
     }
     bool Ok(string n){return flags.ContainsKey(n)&&(flags[n].Contains("Vorhanden / OK")||flags[n]=="True");}
     void RefreshBadges(){
