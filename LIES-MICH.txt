@@ -1,8 +1,9 @@
 ﻿ELITE DANGEROUS - ALL-IN-ONE MOD MANAGER
-Version 2.6.1 | 25.12.2026
+Version 2.6.2 | 25.12.2026
 Experimenteller, inoffizieller Windows-Kompatibilitätshelfer
 
 KURZSTART
+Der ?-Button öffnet die kompakte, zweisprachige Kurzanleitung im Manager.
 NEU 2.5: Der Manager prueft bei jedem Start automatisch seine eigene Version.
 Updates per Ja/Nein bestaetigen; SHA-256 wird mit Website und GitHub abgeglichen.
 Nur Managerdateien werden aktualisiert, vorher gesichert; Mods bleiben unveraendert.

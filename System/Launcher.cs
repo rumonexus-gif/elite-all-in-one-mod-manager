@@ -11,8 +11,8 @@ using System.Text.RegularExpressions;
 using System.Reflection;
 [assembly: AssemblyTitle("Elite All-in-One Mod Manager")]
 [assembly: AssemblyDescription("Unabhaengiger Installations- und Kompatibilitaetshelfer fuer Elite Dangerous Odyssey")]
-[assembly: AssemblyVersion("2.6.1.0")]
-[assembly: AssemblyFileVersion("2.6.1.0")]
+[assembly: AssemblyVersion("2.6.2.0")]
+[assembly: AssemblyFileVersion("2.6.2.0")]
 namespace EliteAllInOne {
   static class Program {
     [STAThread] static void Main(string[] args) {
@@ -129,7 +129,7 @@ namespace EliteAllInOne {
     RichTextBox log;
     TextBox input;
     ProgressBar progress;
-    Button response, find, install, repair, play, uninstall, discord, website;
+    Button response, find, install, repair, play, uninstall, discord, website, help;
     Process worker;
     UpdateManifest pendingStartupUpdate;
     bool busy=false, syncing=false;
@@ -137,7 +137,7 @@ namespace EliteAllInOne {
     string root=AppDomain.CurrentDomain.BaseDirectory;
     Dictionary<string,string> flags=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
     public Manager() {
-      Text="Elite All-in-One | Mod Manager 2.6.1";
+      Text="Elite All-in-One | Mod Manager 2.6.2";
       Icon=System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);
       ClientSize=new Size(1240,805); MinimumSize=new Size(1000,720); DoubleBuffered=true; ResizeRedraw=true;
       StartPosition=FormStartPosition.CenterScreen;
@@ -179,7 +179,7 @@ namespace EliteAllInOne {
       var actionGrid=new TableLayoutPanel{Dock=DockStyle.Fill,RowCount=2,ColumnCount=1,BackColor=bg,Margin=new Padding(0)};actionGrid.RowStyles.Add(new RowStyle(SizeType.Percent,50));actionGrid.RowStyles.Add(new RowStyle(SizeType.Percent,50)); var actions=new FlowLayoutPanel{Dock=DockStyle.Fill,AutoScroll=true,FlowDirection=FlowDirection.LeftToRight,WrapContents=false,Padding=new Padding(0,3,0,0),BackColor=bg,Margin=new Padding(0)};
       install=Button("Auswahl anwenden / aktualisieren",true,275);repair=Button("Neu installieren",false,160);play=Button("Elite starten",false,134);
       actions.Controls.AddRange(new Control[]{install,repair,play});actionGrid.Controls.Add(actions,0,0);
-      var controls=new FlowLayoutPanel{Dock=DockStyle.Fill,AutoScroll=true,FlowDirection=FlowDirection.LeftToRight,WrapContents=false,BackColor=bg,Margin=new Padding(0)}; uninstall=Button("Deinstallieren",false,146);discord=Button("Discord / Support",false,165);website=Button("Webseite",false,126);website.Click+=delegate{Process.Start(new ProcessStartInfo("https://elite-all-in-one-mod-manager.iwuffwuffi.chatgpt.site"){UseShellExecute=true});};controls.Controls.AddRange(new Control[]{uninstall,discord,website});actionGrid.Controls.Add(controls,0,1);main.Controls.Add(actionGrid,0,2);
+      var controls=new FlowLayoutPanel{Dock=DockStyle.Fill,AutoScroll=true,FlowDirection=FlowDirection.LeftToRight,WrapContents=false,BackColor=bg,Margin=new Padding(0)}; uninstall=Button("Deinstallieren",false,146);discord=Button("Discord / Support",false,165);website=Button("Webseite",false,126);website.Click+=delegate{Process.Start(new ProcessStartInfo("https://elite-all-in-one-mod-manager.iwuffwuffi.chatgpt.site"){UseShellExecute=true});};help=Button("?",false,42);help.Font=new Font("Segoe UI",13,FontStyle.Bold);help.ForeColor=orange;help.AccessibleName="Anleitung / Help";help.Click+=delegate{ShowGuide();};var helpTip=new ToolTip();helpTip.SetToolTip(help,"Anleitung / Quick guide");help.Disposed+=delegate{helpTip.Dispose();};controls.Controls.AddRange(new Control[]{uninstall,discord,website,help});actionGrid.Controls.Add(controls,0,1);main.Controls.Add(actionGrid,0,2);
       uninstall.Click+=delegate{Run("Uninstall");};discord.Click+=delegate{try{string f=Path.Combine(root,"System","Support-Discord.txt");string url=File.Exists(f)?File.ReadAllText(f).Trim():"";Uri u;if(!Uri.TryCreate(url,UriKind.Absolute,out u)||u.Scheme!="https"||(u.Host!="discord.gg"&&u.Host!="discord.com")){MessageBox.Show(this,T("Support-Link noch nicht eingerichtet."),"Discord / Support");return;}Process.Start(new ProcessStartInfo(url){UseShellExecute=true});}catch(Exception e){Append("Discord: "+e.Message+"\n",orange);}};
       install.Click+=delegate{Run("Apply");};repair.Click+=delegate{if(HasSelection() && MessageBox.Show(this,T("Die ausgewählten Mods werden erneut eingerichtet. Vorhandene Einstellungen werden gesichert. Bei Atmospheres muss dessen offizieller Setup-Dialog die vorige Installation wiederherstellen, bevor neu installiert wird. Nicht ausgewählte Mods bleiben erhalten.\n\nFortfahren?"),T("Neuinstallation bestätigen"),MessageBoxButtons.YesNo,MessageBoxIcon.Question)==DialogResult.Yes)Run("Reinstall");};
       play.Click+=delegate{Run("Play");};
@@ -189,6 +189,34 @@ namespace EliteAllInOne {
       var footnote=new Label{Text="Experimentell • Nutzung auf eigenes Risiko",ForeColor=dim,Font=new Font("Segoe UI",8.5f),TextAlign=ContentAlignment.MiddleRight,Dock=DockStyle.Fill};footer.Controls.Add(footnote,1,0);progress=new ProgressBar{Dock=DockStyle.Fill,Style=ProgressBarStyle.Continuous,Minimum=0,Maximum=100,Value=0};footer.Controls.Add(progress,0,1);footer.SetColumnSpan(progress,2);main.Controls.Add(footer,0,3);
       FormClosing+=delegate(object sender,FormClosingEventArgs e){if(busy){e.Cancel=true;MessageBox.Show(this,T("Eine Aktion läuft noch. Bitte zuerst abschließen oder den dazugehörigen Original-Setup-Dialog beenden."),T("Vorgang läuft"),MessageBoxButtons.OK,MessageBoxIcon.Information);}};
       language.SelectedIndexChanged+=delegate{if(busy)return;english=language.SelectedIndex==1;ApplyLanguage();Run("Check");};Shown+=delegate{ApplyLanguage();Run("Check");CheckOnStartup();};
+    }
+    void ShowGuide(){
+      using(var guide=new Form{Text=english?"Quick guide":"Kurzanleitung",StartPosition=FormStartPosition.CenterParent,FormBorderStyle=FormBorderStyle.FixedDialog,ClientSize=new Size(650,485),BackColor=bg,ForeColor=text,Font=new Font("Segoe UI",10),MaximizeBox=false,MinimizeBox=false,ShowInTaskbar=false,Icon=Icon}){
+        var layout=new TableLayoutPanel{Dock=DockStyle.Fill,Padding=new Padding(20),ColumnCount=1,RowCount=7,BackColor=bg};
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute,49));
+        for(int i=0;i<5;i++)layout.RowStyles.Add(new RowStyle(SizeType.Percent,20));
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute,49));
+        layout.Controls.Add(new Label{Text=english?"YOUR MODS IN 5 STEPS":"DEINE MODS IN 5 SCHRITTEN",Font=new Font("Segoe UI",16,FontStyle.Bold),ForeColor=orange,Dock=DockStyle.Fill,TextAlign=ContentAlignment.MiddleLeft},0,0);
+        string[,] de={{"Auswählen","Haken setzen = AN. Haken entfernen = AUS. Atmospheres braucht EDHM."},{"Anwenden / aktualisieren","Prüft, installiert und aktualisiert die Auswahl. Abgewählte Mods bleiben installiert."},{"Neu installieren","Nur ausgewählte Mods neu einrichten. Einstellungen werden gesichert."},{"Elite starten","Startet die aktive Kombination. Im Frontier-Launcher anmelden."},{"Deinstallieren","Entfernt nur angehakte Mods nach Bestätigung. Zusatztools: AN/AUS steuert den Autostart."}};
+        string[,] en={{"Select","Checked = ON. Unchecked = OFF. Atmospheres requires EDHM."},{"Apply / update","Checks, installs and updates your selection. Unchecked mods remain installed."},{"Reinstall","Reinstalls selected mods only. Existing settings are backed up."},{"Launch Elite","Starts the active combination. Sign in through the Frontier launcher."},{"Uninstall","Removes only checked mods after confirmation. Companion ON/OFF controls auto-launch."}};
+        var steps=english?en:de;
+        for(int i=0;i<5;i++){
+          var row=new TableLayoutPanel{Dock=DockStyle.Fill,BackColor=panel,ColumnCount=2,RowCount=2,Margin=new Padding(0,0,0,7),Padding=new Padding(9,3,9,3)};
+          row.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,40));row.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
+          row.RowStyles.Add(new RowStyle(SizeType.Absolute,25));row.RowStyles.Add(new RowStyle(SizeType.Percent,100));
+          var number=new Label{Text=(i+1).ToString("00"),Font=new Font("Segoe UI",13,FontStyle.Bold),ForeColor=orange,Dock=DockStyle.Fill,TextAlign=ContentAlignment.MiddleLeft};
+          row.Controls.Add(number,0,0);row.SetRowSpan(number,2);
+          row.Controls.Add(new Label{Text=steps[i,0],ForeColor=text,Font=new Font("Segoe UI",11,FontStyle.Bold),Dock=DockStyle.Fill,TextAlign=ContentAlignment.MiddleLeft},1,0);
+          row.Controls.Add(new Label{Text=steps[i,1],ForeColor=dim,Font=new Font("Segoe UI",9),Dock=DockStyle.Fill,TextAlign=ContentAlignment.TopLeft},1,1);
+          layout.Controls.Add(row,0,i+1);
+        }
+        var buttons=new FlowLayoutPanel{Dock=DockStyle.Fill,BackColor=bg,Padding=new Padding(0,5,0,0)};
+        var full=Button(english?"Full guide":"Ausführliche Anleitung",false,200);
+        full.Click+=delegate{try{Process.Start(new ProcessStartInfo(Path.Combine(root,"LIES-MICH.txt")){UseShellExecute=true});}catch(Exception e){MessageBox.Show(guide,e.Message,T("Fehler"));}};
+        var close=Button(english?"Close":"Schließen",true,110);close.DialogResult=DialogResult.OK;
+        buttons.Controls.AddRange(new Control[]{full,close});layout.Controls.Add(buttons,0,6);guide.Controls.Add(layout);
+        guide.AcceptButton=close;guide.CancelButton=close;guide.ShowDialog(this);
+      }
     }
     Panel Card(string title,string description,string ver,out CheckBox box,out Label status){
       var p=new Panel{Size=new Size(465,126),BorderStyle=BorderStyle.FixedSingle,BackColor=panel,Padding=new Padding(13),Margin=new Padding(0,0,0,9)};
