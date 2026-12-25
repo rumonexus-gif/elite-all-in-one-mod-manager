@@ -18,10 +18,10 @@ try{
 }finally{$archive.Dispose()}
 $hash=(Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash
 $size=(Get-Item -LiteralPath $zip).Length
-$manifest="version=2.5.0.0`nfile=Elite-All-in-One-ModManager-v2.5.zip`ntag=v2.5.0`nsha256=$hash`nsize=$size`n"
+$manifest="version=2.5.1.0`nfile=Elite-All-in-One-ModManager-v2.5.1.zip`ntag=v2.5.1`nsha256=$hash`nsize=$size`n"
 $m=[EliteAllInOne.ManagerUpdater]::Parse($manifest)
-Assert ($m.Version.ToString() -eq '2.5.0.0') 'manifest'
-try{[EliteAllInOne.ManagerUpdater]::Parse($manifest.Replace('v2.5.zip','../../evil.zip'));throw 'Expected rejected filename'}catch{Assert ($_.Exception.Message -like '*does not match version*') 'unsafe filename rejected'}
+Assert ($m.Version.ToString() -eq '2.5.1.0') 'manifest'
+try{[EliteAllInOne.ManagerUpdater]::Parse($manifest.Replace('v2.5.1.zip','../../evil.zip'));throw 'Expected rejected filename'}catch{Assert ($_.Exception.Message -like '*does not match version*') 'unsafe filename rejected'}
 $source=Join-Path $test 'staged'
 $names=[EliteAllInOne.ManagerUpdater]::ExtractVerified($zip,$source,$m)
 Assert ($names.Contains('START.exe') -and $names.Contains('System/ManagerUpdater.cs')) 'extraction'

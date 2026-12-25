@@ -11,8 +11,8 @@ using System.Text.RegularExpressions;
 using System.Reflection;
 [assembly: AssemblyTitle("Elite All-in-One Mod Manager")]
 [assembly: AssemblyDescription("Unabhaengiger Installations- und Kompatibilitaetshelfer fuer Elite Dangerous Odyssey")]
-[assembly: AssemblyVersion("2.5.0.0")]
-[assembly: AssemblyFileVersion("2.5.0.0")]
+[assembly: AssemblyVersion("2.5.1.0")]
+[assembly: AssemblyFileVersion("2.5.1.0")]
 namespace EliteAllInOne {
   static class Program {
     [STAThread] static void Main(string[] args) {
@@ -142,7 +142,7 @@ namespace EliteAllInOne {
     string root=AppDomain.CurrentDomain.BaseDirectory;
     Dictionary<string,string> flags=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
     public Manager() {
-      Text="Elite All-in-One | Mod Manager 2.5";
+      Text="Elite All-in-One | Mod Manager 2.5.1";
       Icon=System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);
       ClientSize=new Size(1240,805); MinimumSize=new Size(1000,720); DoubleBuffered=true; ResizeRedraw=true;
       StartPosition=FormStartPosition.CenterScreen;
@@ -267,7 +267,7 @@ namespace EliteAllInOne {
         string q=english?"Update the manager to "+manifest.Version.ToString(3)+"? Game mods, settings and backups are unchanged. The package is verified against the website and GitHub; releases are currently unsigned. Close and restart the manager?":"Manager auf "+manifest.Version.ToString(3)+" aktualisieren? Mods, Einstellungen und Sicherungen bleiben erhalten. Das Paket wird mit Webseite und GitHub abgeglichen; Releases sind derzeit unsigniert. Manager schließen und neu starten?";
         if(MessageBox.Show(this,q,T("Manager-Update"),MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
         string stage=await Task.Run(()=>ManagerUpdater.Download(manifest));
-        ManagerUpdater.Launch(stage,root);busy=false;Close();
+        ManagerUpdater.Launch(stage,root,manifest);busy=false;Close();
       }catch(Exception e){MessageBox.Show(this,e.Message,T("Manager-Update"),MessageBoxButtons.OK,MessageBoxIcon.Error);}
       finally{if(!IsDisposed){SetBusy(false,"Bereit");SyncSelection();}}
     }

@@ -41,7 +41,7 @@ namespace EliteAllInOne {
         }
         static byte[] Fetch(string uri,int limit){
             var request=(HttpWebRequest)WebRequest.Create(uri);
-            request.AllowAutoRedirect=false;request.Timeout=15000;request.ReadWriteTimeout=15000;
+            request.AllowAutoRedirect=false;request.KeepAlive=false;request.Timeout=15000;request.ReadWriteTimeout=15000;
             request.UserAgent="Elite-All-in-One-Mod-Manager";request.Accept="*/*";
             request.CachePolicy=new System.Net.Cache.RequestCachePolicy(System.Net.Cache.RequestCacheLevel.NoCacheNoStore);
             ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;
@@ -121,9 +121,13 @@ namespace EliteAllInOne {
             return names.OrderBy(x=>x=="START.exe"?1:0).ToList();
         }
         static string Arg(string s){return "\""+s.TrimEnd(Path.DirectorySeparatorChar).Replace("\"","\\\"")+"\"";}
-        public static void Launch(string stage,string target){
+        public static void Launch(string stage,string target,UpdateManifest approved){
             string updater=Path.Combine(stage,"Updater.exe");
-            var p=Process.Start(new ProcessStartInfo(updater,"--apply-manager-update "+Arg(stage)+" "+Arg(target)+" "+Process.GetCurrentProcess().Id){UseShellExecute=false,WorkingDirectory=stage});
+            var staged=Parse(File.ReadAllText(Path.Combine(stage,"manifest.txt")));
+            if(staged.Version!=approved.Version||staged.Hash!=approved.Hash||staged.Size!=approved.Size)throw new InvalidDataException("Approved update changed.");
+            string manifestHash=Hash(new UTF8Encoding(false).GetBytes(approved.Raw));
+            if(FileHash(Path.Combine(stage,"manifest.txt"))!=manifestHash)throw new InvalidDataException("Manifest changed after validation.");
+            var p=Process.Start(new ProcessStartInfo(updater,"--apply-manager-update "+Arg(stage)+" "+Arg(target)+" "+Process.GetCurrentProcess().Id+" "+manifestHash){UseShellExecute=false,WorkingDirectory=stage});
             if(p==null)throw new IOException("Could not start updater.");
         }
         // Only replaces listed manager files, never backups, game files or installed companion apps.
@@ -170,7 +174,7 @@ namespace EliteAllInOne {
         }
         public static void ApplyProcess(string[] args){
             try{
-                if(args.Length!=4)throw new InvalidDataException("Invalid updater arguments.");
+                if(args.Length!=5)throw new InvalidDataException("Invalid updater arguments.");
                 string stage=Path.GetFullPath(args[1]),target=Path.GetFullPath(args[2]),exe=Path.Combine(target,"START.exe");
                 if(!String.Equals(Path.GetDirectoryName(Application.ExecutablePath).TrimEnd('\\'),stage.TrimEnd('\\'),StringComparison.OrdinalIgnoreCase)||!Path.GetFileName(stage).StartsWith("EliteManagerUpdate-",StringComparison.Ordinal))throw new InvalidDataException("Invalid update staging directory.");
                 RequireNormal(stage);RequireNormal(target);RequireNormal(exe);
@@ -178,14 +182,19 @@ namespace EliteAllInOne {
                 int pid;if(!Int32.TryParse(args[3],out pid)||pid<=0)throw new InvalidDataException("Invalid parent ID.");
                 Process p=null;try{p=Process.GetProcessById(pid);}catch(ArgumentException){}
                 if(p!=null){using(p){if(!String.Equals(Path.GetFullPath(p.MainModule.FileName),exe,StringComparison.OrdinalIgnoreCase))throw new IOException("Parent process is not the manager.");if(!p.WaitForExit(30000))throw new IOException("Close the old manager first.");}}
-                var m=Parse(File.ReadAllText(Path.Combine(stage,"manifest.txt")));
+                string manifestPath=Path.Combine(stage,"manifest.txt");
+                if(!Regex.IsMatch(args[4],@"^[a-f0-9]{64}$")||FileHash(manifestPath)!=args[4])throw new InvalidDataException("Approved manifest was changed.");
+                var m=Parse(File.ReadAllText(manifestPath));
                 if(m.Version<=Assembly.GetExecutingAssembly().GetName().Version)throw new InvalidDataException("Not a newer version.");
-                VerifyGitHub(m);
+                // The original manager has already required the independent GitHub digest
+                // and verified the downloaded ZIP. The approved manifest hash is passed by
+                // that manager, and ExtractVerified rechecks every package byte locally.
+                // No network access is needed after the running manager is closed.
                 string source=Path.Combine(stage,"verified-"+Guid.NewGuid().ToString("N"));
                 var names=ExtractVerified(Path.Combine(stage,"package.zip"),source,m);
                 string backup=ApplyFiles(target,source,names);
-                MessageBox.Show("Update "+m.Version.ToString(3)+" installed. / installiert.\nBackup / Sicherung: "+backup,"Elite All-in-One",MessageBoxButtons.OK,MessageBoxIcon.Information);
                 Process.Start(new ProcessStartInfo(exe){UseShellExecute=true,WorkingDirectory=target});
+                MessageBox.Show("Update "+m.Version.ToString(3)+" installed. / installiert.\nBackup / Sicherung: "+backup,"Elite All-in-One",MessageBoxButtons.OK,MessageBoxIcon.Information);
             }catch(Exception e){MessageBox.Show("Update stopped / gestoppt:\n"+e.Message,"Elite All-in-One",MessageBoxButtons.OK,MessageBoxIcon.Error);}
         }
     }
