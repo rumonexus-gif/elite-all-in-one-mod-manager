@@ -74,6 +74,9 @@ try{
   Write-File $pending 'interrupted'
   $out=Run Check;Assert ($LASTEXITCODE -ne 0 -and $out -match 'abgebrochene Profil-Aenderung') 'pending safety guard'
   Write-Host 'PASS: actual Check/Apply; known/unknown/missing drift, decline, verified repair, rollback, pending journal.'
+  # The final native child intentionally exited 1. GitHub's PowerShell wrapper
+  # propagates LASTEXITCODE, so reset it only after asserting the expected failure.
+  $global:LASTEXITCODE=0
 }finally{
   $env:LOCALAPPDATA=$oldLocal;$env:USERPROFILE=$oldUser
   # Keep the isolated fixture for diagnostics; no live game was touched.
