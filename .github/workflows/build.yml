@@ -20,6 +20,9 @@ jobs:
       - name: Test standalone variant orchestration
         shell: powershell
         run: .\tests\StandaloneProfile.Tests.ps1
+      - name: Test standalone filesystem transactions
+        shell: powershell
+        run: .\tests\StandaloneFiles.Tests.ps1
       - name: Verify status parsing
         shell: powershell
         run: .\tests\StatusParser.Tests.ps1
