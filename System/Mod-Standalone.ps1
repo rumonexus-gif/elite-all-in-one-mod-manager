@@ -90,7 +90,7 @@ function Ensure-StandalonePackage {
   Write-Host 'Originales Standalone-Paket 2026.12.23.1 geprueft. EDHM wird nicht benoetigt.' -ForegroundColor Green
 }
 function Assert-StandaloneSafePath([string]$path,[string]$base){
-  $full=[IO.Path]::GetFullPath($path);$prefix=$base.TrimEnd('\')+'\'
+  $full=[IO.Path]::GetFullPath($path);$base=[IO.Path]::GetFullPath($base).TrimEnd('\');$prefix=$base+'\'
   if(!$full.StartsWith($prefix,[StringComparison]::OrdinalIgnoreCase)){throw "Ungueltiger Profilpfad: $path"}
   for($p=$full;$p.Length -gt $base.Length;$p=Split-Path $p){
     if(Test-Path -LiteralPath $p){$i=Get-Item -LiteralPath $p -Force;if($i.Attributes -band [IO.FileAttributes]::ReparsePoint){throw "Standalone: unerwartete Verknuepfung: $p"}}
