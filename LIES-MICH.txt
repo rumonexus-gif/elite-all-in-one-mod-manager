@@ -1,5 +1,5 @@
-﻿ELITE DANGEROUS - ALL-IN-ONE MOD MANAGER
-Version 2.3 | 25.12.2026
+ELITE DANGEROUS - ALL-IN-ONE MOD MANAGER
+Version 2.3.1 (Support-Update; Programm 2.3) | 25.12.2026
 Experimenteller, inoffizieller Windows-Kompatibilitätshelfer
 
 KURZSTART
@@ -52,7 +52,7 @@ MODS AN / AUS / DEINSTALLIEREN
   verändert hat, stoppt der Manager statt unbemerkt Dateien zu überschreiben.
 - Bei vollendeter Aktion den Start über "Elite starten" verwenden.
 - Discord / Support öffnet den konfigurierten Support-Einladungslink.
-  Solange keiner hinterlegt ist, zeigt der Knopf einen Hinweis.
+  Hilfe, Fehler und Ideen: https://discord.com/invite/jMd5C2TGq2
 - Die Mod-Liste und Aktionsleiste sind scrollbar, auch bei kleineren Fenstern.
 
 TESTSTAND VERSION 2.1
@@ -152,7 +152,8 @@ ENGLISH QUICK START / GUIDE
    into a backup, registered MSI apps use Windows uninstall. Personal
    settings/themes are retained where possible. If an unknown external
    installation cannot be verified, use its original uninstaller.
-10. Launch Elite via the manager. The original Frontier login may be needed.
+10. Discord / Support: https://discord.com/invite/jMd5C2TGq2 for help, bugs and suggestions.
+11. Launch Elite via the manager. The original Frontier login may be needed.
     Never enter passwords in the manager's general reply field.
 Backups: System\Backups and %LOCALAPPDATA%\EliteAllInOne\Profiles.
 Do not distribute your own downloaded packages, backups or personal data.

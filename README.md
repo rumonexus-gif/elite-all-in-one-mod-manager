@@ -4,6 +4,10 @@ Unofficial experimental Windows companion manager for **Elite Dangerous: Odyssey
 
 **[Download and documentation (DE / EN)](https://elite-all-in-one-mod-manager.iwuffwuffi.chatgpt.site/)**
 
+## Support
+
+[Discord – Rabengrund community](https://discord.com/invite/jMd5C2TGq2) for help, bug reports and suggestions. [GitHub Issues](https://github.com/rumonexus-gif/elite-all-in-one-mod-manager/issues) remains available.
+
 ## Features
 
 - Detect the local Odyssey installation, check versions, download original releases and verify pinned SHA-256 digests.
