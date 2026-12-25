@@ -20,6 +20,9 @@ jobs:
       - name: Build and parse-check own source
         shell: powershell
         run: .\build.ps1
+      - name: Verify administrator manifest and guides
+        shell: powershell
+        run: .\tests\AdminManifest.Tests.ps1
       - name: Test desired profile orchestration
         shell: powershell
         run: .\tests\DesiredProfile.Tests.ps1

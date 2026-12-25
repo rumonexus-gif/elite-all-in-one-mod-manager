@@ -11,8 +11,8 @@ using System.Text.RegularExpressions;
 using System.Reflection;
 [assembly: AssemblyTitle("Elite All-in-One Mod Manager")]
 [assembly: AssemblyDescription("Unabhaengiger Installations- und Kompatibilitaetshelfer fuer Elite Dangerous Odyssey")]
-[assembly: AssemblyVersion("2.7.0.0")]
-[assembly: AssemblyFileVersion("2.7.0.0")]
+[assembly: AssemblyVersion("2.7.1.0")]
+[assembly: AssemblyFileVersion("2.7.1.0")]
 namespace EliteAllInOne {
   static class Program {
     [STAThread] static void Main(string[] args) {
@@ -28,7 +28,7 @@ namespace EliteAllInOne {
     bool english=false; ComboBox language;
     readonly Dictionary<string,string> translations=new Dictionary<string,string>{{"Spielordner wählen","Choose game folder"},
 {"Spielordner wird automatisch gesucht ...","Finding the game folder automatically ..."},
-{"MODS AUSWÄHLEN","SELECT MODS / TOOLS"},
+{"MODS AUSWÄHLEN","SELECT MODS / EXTERNAL TOOLS"},
 {"Atmospheres: Standalone ohne EDHM, sonst EDHM-Ausgabe.","Atmospheres: standalone without EDHM, otherwise EDHM edition."},
 {"MOD-STATUS / AKTIONS-PROTOKOLL","MOD STATUS / ACTION LOG"},
 {"Antworten","Reply"},
@@ -75,9 +75,9 @@ namespace EliteAllInOne {
 {"Optionaler sprechender Bordassistent. Kann Nutzungsdaten an den Entwickler senden.","Optional talking ship assistant. May send usage data to its developer."},
 {"Kontextbezogene Overlays für Erkundung, Exobiologie und Kolonisation.","Contextual overlays for exploration, exobiology and colonization."},
 {"Logbuch, Reiseverlauf und 3D-Galaxiekarte. Läuft separat vom Spiel.","Captain's log, travel history and 3D galaxy map. Runs separately from the game."},
-{"Zusatztool / 1.11.797","Companion / 1.11.797"},
-{"Zusatztool / 2.0.95.77","Companion / 2.0.95.77"},
-{"Zusatztool / 20.1.1","Companion / 20.1.1"}};
+{"Externes Tool / 1.11.797","External tool / 1.11.797"},
+{"Externes Tool / 2.0.95.77","External tool / 2.0.95.77"},
+{"Externes Tool / 20.1.1","External tool / 20.1.1"}};
     readonly string[,] logTranslations=new string[,] {{"Zum Bestaetigen JA im Antwortfeld eingeben; zum Abbruch NEIN.","Enter YES in the reply field to confirm; NO cancels."},
 {"JA im Antwortfeld bestaetigt, NEIN bricht ab.","Enter YES in the reply field to confirm; NO cancels."},
 {"Geplante Aktivierung:","Planned activation:"},
@@ -97,7 +97,7 @@ namespace EliteAllInOne {
 {"Steam-Bibliothek","Steam library"},
 {"Auswahl:","Selection:"},
 {"Sicherung:","Backup:"},
-{"Zusatztools:","Companion tools:"},
+{"Zusatztools:","External tools:"},
 {"AN/AUS steuert den gemeinsamen Start mit Elite, nicht den Aufruf ausserhalb des Managers. Laufende Programme werden nicht zwangsweise beendet.","ON/OFF controls launch alongside Elite, not independent launches. Running programs are not forcibly closed."},
 {"Portable Zusatztools werden in eine Sicherung verschoben. Externe Installationen nur ueber eindeutige Windows-MSI-Deinstallation; sonst Windows-Einstellungen.","Portable tools are moved into a backup. External installations are removed only via a verified Windows MSI uninstaller; otherwise use Windows Settings."},
 {"installiert; Autostart ist separat aktivierbar.","installed; auto-launch can be enabled separately."},
@@ -139,7 +139,7 @@ namespace EliteAllInOne {
     string root=AppDomain.CurrentDomain.BaseDirectory;
     Dictionary<string,string> flags=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
     public Manager() {
-      Text="Elite All-in-One | Mod Manager 2.7.0";
+      Text="Elite All-in-One | Mod Manager 2.7.1";
       Icon=System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);
       ClientSize=new Size(1240,805); MinimumSize=new Size(1000,720); DoubleBuffered=true; ResizeRedraw=true;
       StartPosition=FormStartPosition.CenterScreen;
@@ -163,9 +163,9 @@ namespace EliteAllInOne {
       cards.Controls.Add(Card("EDHM + EDHM UI V3","Passt die Farben des Cockpits, HUDs und einzelner Anzeigen an. Die UI verwaltet Themes und Einstellungen.","v23.00 / UI 3.0.76",out edhm,out hudState));
       cards.Controls.Add(Card("ED Unofficial Patch","Grafik- und VR-Korrekturen, Upscaling (DLSS, FSR, XeSS) und eigener optionaler Launcher.","v0.25.2",out edup,out upState));
       cards.Controls.Add(Card("ED Atmospheres","Wolken, Dunst und Wetter. Ohne EDHM: Standalone; mit EDHM: Kompatibilitätsausgabe.","2026.12.23.1 / .2 (Beta)",out atmos,out atmosState));
-      cards.Controls.Add(Card("EDCoPilot","Optionaler sprechender Bordassistent. Kann Nutzungsdaten an den Entwickler senden.","Zusatztool / 1.11.797",out copilot,out copilotState));
-      cards.Controls.Add(Card("SrvSurvey","Kontextbezogene Overlays für Erkundung, Exobiologie und Kolonisation.","Zusatztool / 2.0.95.77",out survey,out surveyState));
-      cards.Controls.Add(Card("EDDiscovery","Logbuch, Reiseverlauf und 3D-Galaxiekarte. Läuft separat vom Spiel.","Zusatztool / 20.1.1",out discovery,out discoveryState));
+      cards.Controls.Add(Card("EDCoPilot","Optionaler sprechender Bordassistent. Kann Nutzungsdaten an den Entwickler senden.","Externes Tool / 1.11.797",out copilot,out copilotState));
+      cards.Controls.Add(Card("SrvSurvey","Kontextbezogene Overlays für Erkundung, Exobiologie und Kolonisation.","Externes Tool / 2.0.95.77",out survey,out surveyState));
+      cards.Controls.Add(Card("EDDiscovery","Logbuch, Reiseverlauf und 3D-Galaxiekarte. Läuft separat vom Spiel.","Externes Tool / 20.1.1",out discovery,out discoveryState));
       hintLabel=new Label{Text="Atmospheres: Standalone ohne EDHM, sonst EDHM-Ausgabe.",ForeColor=dim,Font=new Font("Segoe UI",9),Dock=DockStyle.Fill,TextAlign=ContentAlignment.MiddleLeft};
       left.Controls.Add(hintLabel,0,2);middle.Controls.Add(left,0,0);
       edhm.Checked=edup.Checked=atmos.Checked=false;
@@ -199,8 +199,8 @@ namespace EliteAllInOne {
         for(int i=0;i<5;i++)layout.RowStyles.Add(new RowStyle(SizeType.Percent,20));
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute,49));
         layout.Controls.Add(new Label{Text=english?"YOUR MODS IN 5 STEPS":"DEINE MODS IN 5 SCHRITTEN",Font=new Font("Segoe UI",16,FontStyle.Bold),ForeColor=orange,Dock=DockStyle.Fill,TextAlign=ContentAlignment.MiddleLeft},0,0);
-        string[,] de={{"Auswählen","Haken setzen = AN. Haken entfernen = AUS. Atmospheres wählt die passende Ausgabe."},{"Anwenden / aktualisieren","Prüft, installiert und aktualisiert die Auswahl. Abgewählte Mods bleiben installiert."},{"Neu installieren","Nur ausgewählte Mods neu einrichten. Einstellungen werden gesichert."},{"Elite starten","Startet die aktive Kombination. Im Frontier-Launcher anmelden."},{"Deinstallieren","Entfernt nur angehakte Mods nach Bestätigung. Zusatztools: AN/AUS steuert den Autostart."}};
-        string[,] en={{"Select","Checked = ON. Unchecked = OFF. Atmospheres chooses the appropriate edition."},{"Apply / update","Checks, installs and updates your selection. Unchecked mods remain installed."},{"Reinstall","Reinstalls selected mods only. Existing settings are backed up."},{"Launch Elite","Starts the active combination. Sign in through the Frontier launcher."},{"Uninstall","Removes only checked mods after confirmation. Companion ON/OFF controls auto-launch."}};
+        string[,] de={{"Auswählen","Haken setzen = AN. Haken entfernen = AUS. Atmospheres wählt die passende Ausgabe."},{"Anwenden / aktualisieren","Prüft, installiert und aktualisiert die Auswahl. Abgewählte Mods bleiben installiert."},{"Neu installieren","Nur ausgewählte Mods neu einrichten. Einstellungen werden gesichert."},{"Elite starten","Startet die aktive Kombination. Im Frontier-Launcher anmelden."},{"Deinstallieren","Entfernt nur angehakte Mods nach Bestätigung. Externe Tools: AN/AUS steuert den Autostart."}};
+        string[,] en={{"Select","Checked = ON. Unchecked = OFF. Atmospheres chooses the appropriate edition."},{"Apply / update","Checks, installs and updates your selection. Unchecked mods remain installed."},{"Reinstall","Reinstalls selected mods only. Existing settings are backed up."},{"Launch Elite","Starts the active combination. Sign in through the Frontier launcher."},{"Uninstall","Removes only checked mods after confirmation. External tool ON/OFF controls auto-launch."}};
         var steps=english?en:de;
         for(int i=0;i<5;i++){
           var row=new TableLayoutPanel{Dock=DockStyle.Fill,BackColor=panel,ColumnCount=2,RowCount=2,Margin=new Padding(0,0,0,7),Padding=new Padding(9,3,9,3)};
@@ -214,7 +214,7 @@ namespace EliteAllInOne {
         }
         var buttons=new FlowLayoutPanel{Dock=DockStyle.Fill,BackColor=bg,Padding=new Padding(0,5,0,0)};
         var full=Button(english?"Full guide":"Ausführliche Anleitung",false,200);
-        full.Click+=delegate{try{Process.Start(new ProcessStartInfo(Path.Combine(root,"LIES-MICH.txt")){UseShellExecute=true});}catch(Exception e){MessageBox.Show(guide,e.Message,T("Fehler"));}};
+        full.Click+=delegate{try{Process.Start(new ProcessStartInfo(english?Path.Combine(root,"System","READ-ME.txt"):Path.Combine(root,"LIES-MICH.txt")){UseShellExecute=true});}catch(Exception e){MessageBox.Show(guide,e.Message,T("Fehler"));}};
         var close=Button(english?"Close":"Schließen",true,110);close.DialogResult=DialogResult.OK;
         buttons.Controls.AddRange(new Control[]{full,close});layout.Controls.Add(buttons,0,6);guide.Controls.Add(layout);
         guide.AcceptButton=close;guide.CancelButton=close;guide.ShowDialog(this);
@@ -302,7 +302,7 @@ namespace EliteAllInOne {
     }
     string ConfirmText(string s){
       if(!english)return s;
-      return s.Replace("Auswahl anwenden?","Apply selection?").Replace("AN / Install / Update","ON / Install / Update").Replace(" : AUS"," : OFF").Replace("nicht ausgewaehlte Mods bleiben installiert.","unselected mods remain installed.").Replace("Geplante Aktivierung:","Planned activation:").Replace(" : AN"," : ON").Replace("Wirklich deinstallieren?","Really uninstall?").Replace("Andere Mods bleiben installiert.","Other mods remain installed.").Replace("Zusatztool-Aktion bestaetigen:","Confirm companion action:").Replace("EDCoPilot Nutzungsdaten (Commander-Name, Clientversion und Nutzungsstatistik) akzeptieren?","Accept EDCoPilot usage reporting (commander name, client version and usage statistics)?").Replace("Gesichert auf EDHM/Atmospheres umstellen?","Switch to EDHM/Atmospheres with backup?").Replace("Originale EDHM-DLL einsetzen und vorherige Datei sichern?","Install the original EDHM DLL and back up the previous file?");
+      return s.Replace("Auswahl anwenden?","Apply selection?").Replace("AN / Install / Update","ON / Install / Update").Replace(" : AUS"," : OFF").Replace("nicht ausgewaehlte Mods bleiben installiert.","unselected mods remain installed.").Replace("Geplante Aktivierung:","Planned activation:").Replace(" : AN"," : ON").Replace("Wirklich deinstallieren?","Really uninstall?").Replace("Andere Mods bleiben installiert.","Other mods remain installed.").Replace("Zusatztool-Aktion bestaetigen:","Confirm external tool action:").Replace("EDCoPilot Nutzungsdaten (Commander-Name, Clientversion und Nutzungsstatistik) akzeptieren?","Accept EDCoPilot usage reporting (commander name, client version and usage statistics)?").Replace("Gesichert auf EDHM/Atmospheres umstellen?","Switch to EDHM/Atmospheres with backup?").Replace("Originale EDHM-DLL einsetzen und vorherige Datei sichern?","Install the original EDHM DLL and back up the previous file?");
     }
     void HandleConfirmation(string question){
       var current=worker;if(current==null||current.HasExited)return;

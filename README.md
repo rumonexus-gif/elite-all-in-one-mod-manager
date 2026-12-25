@@ -13,7 +13,7 @@ Unofficial experimental Windows companion manager for **Elite Dangerous: Odyssey
 - Detect the local Odyssey installation, check versions, download original releases and verify pinned SHA-256 digests.
 - Apply a desired profile: checked components are installed/updated and enabled; unchecked components are disabled, not uninstalled.
 - Separate explicit uninstall operation with backups and confirmation.
-- Optional companion applications and auto-launch settings.
+- Optional external tools and auto-launch settings.
 - German/English graphical interface, scrollable cards and action log.
 
 ### Supported experimental profile
@@ -32,13 +32,13 @@ The manager selects the standalone Atmospheres edition without EDHM, or the EDHM
 
 ## Quick start
 
-Extract the complete ZIP, open START.exe and select your language. The installed components are checked automatically at startup and when applying the selection. The Apply action also checks official mod release versions before asking for confirmation. Close Elite and associated launchers before switching graphics components. Set checkboxes to your desired enabled components, then click Apply selection / update. Confirm with a Yes/No dialog; unchecked components remain installed. Reinstall and Uninstall remain separate actions for selected components. Companion switches control auto-launch. Only known compatible package versions are installed. Read the included `LIES-MICH.txt` for the detailed bilingual guide.
+Verify the official ZIP against its published SHA-256 checksum. If Windows blocks the verified ZIP, right-click the ZIP (not the folder), open Properties → General → Unblock (if shown), and extract it. Do not disable Windows security. Open START.exe, confirm the normal administrator (UAC) prompt, and select your language. The installed components are checked automatically at startup and when applying the selection. The Apply action also checks official mod release versions before asking for confirmation. Close Elite and associated launchers before switching graphics components. Set checkboxes to your desired enabled components, then click Apply selection / update. Confirm with a Yes/No dialog; unchecked components remain installed. Reinstall and Uninstall remain separate actions for selected components. External tool switches control auto-launch. Only known compatible package versions are installed. The ? button opens the detailed guide in the selected language (German `LIES-MICH.txt` or English `System/READ-ME.txt`).
 
 The current publicly distributed binary is unsigned. Windows may show a security warning. Only run software whose source you have reviewed and verified; do not disable Windows security features. A publicly trusted code-signing process is being evaluated, but is not yet available.
 
 ## Manager updates
 
-At launch the manager checks its official download website for a newer version. It asks for confirmation before replacing the manager itself. Updates require matching SHA-256 digests and sizes from the website and the official GitHub release. The update backs up manager files and does not reinstall or remove game mods, companion programs, or personal settings. This does not yet replace trusted code signing; releases are currently unsigned. If the check cannot reach the sources, the manager remains usable.
+At launch the manager checks its official download website for a newer version. It asks for confirmation before replacing the manager itself. Updates require matching SHA-256 digests and sizes from the website and the official GitHub release. The update backs up manager files and does not reinstall or remove game mods, external tools, or personal settings. This does not yet replace trusted code signing; releases are currently unsigned. If the check cannot reach the sources, the manager remains usable.
 
 ## Build from source
 

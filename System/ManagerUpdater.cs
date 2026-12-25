@@ -24,7 +24,7 @@ namespace EliteAllInOne {
         const string RepoApi="https://api.github.com/repos/rumonexus-gif/elite-all-in-one-mod-manager/releases/tags/";
         const string Prefix="Elite-All-in-One-Portable/";
         const int PackageLimit=32*1024*1024;
-        static readonly string[] Required={"START.exe","LIES-MICH.txt","LICENSE","System/Launcher.cs","System/ManagerUpdater.cs","System/Manager.ico","System/ManagerLogo.svg","System/Atmospheres-Helfer.ps1","System/Companion-Tools.ps1","System/EDHM-UI-Startprofil.json","System/Elite-All-in-One.ps1","System/Find-Elite.ps1","System/Mod-Activation.ps1","System/Mod-Apply.ps1","System/Mod-Standalone.ps1","System/Mod-Uninstall.ps1","System/Support-Discord.txt"};
+        static readonly string[] Required={"START.exe","LIES-MICH.txt","LICENSE","System/Launcher.cs","System/Launcher.manifest.txt","System/READ-ME.txt","System/ManagerUpdater.cs","System/Manager.ico","System/ManagerLogo.svg","System/Atmospheres-Helfer.ps1","System/Companion-Tools.ps1","System/EDHM-UI-Startprofil.json","System/Elite-All-in-One.ps1","System/Find-Elite.ps1","System/Mod-Activation.ps1","System/Mod-Apply.ps1","System/Mod-Standalone.ps1","System/Mod-Uninstall.ps1","System/Support-Discord.txt"};
         public static UpdateManifest Parse(string raw){
             if(String.IsNullOrEmpty(raw)||raw.Length>2048)throw new InvalidDataException("Invalid update manifest.");
             var d=new Dictionary<string,string>(StringComparer.Ordinal);
