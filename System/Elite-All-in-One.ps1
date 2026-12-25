@@ -412,6 +412,7 @@ try{
   $wantEDHM=($selected -contains 'EDHM') -or $wantAtmos
   $wantEDUP=$selected -contains 'EDUP'
   if($Mode -eq 'Apply'){Invoke-DesiredProfile $selected $extras;return}
+  if($Mode -eq 'Uninstall'){Invoke-SelectedUninstall $selected $extras;return}
   if($Mode -eq 'Menu'){throw 'Bitte das grafische Programm START.exe verwenden.'}
   if($Mode -eq 'Updates'){Check-Updates;Invoke-CompanionAction 'Updates' @($companionCatalog.Keys);return}
   if($Mode -eq 'Play'){Start-CompatibleGame;Start-Companions;return}

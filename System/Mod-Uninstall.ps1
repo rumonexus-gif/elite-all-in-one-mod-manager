@@ -1,16 +1,16 @@
 ﻿# Explicit uninstall only, with user confirmation and separate backups.
-function Remove-SelectedMods([string[]]$names){
+function Remove-SelectedMods([string[]]$names,[switch]$alreadyConfirmed){
   Require-Closed
   if(!$names.Count){throw 'Bitte mindestens einen Mod auswaehlen.'}
   if(Read-Profile){throw 'Bitte vor der Deinstallation zuerst alle vorhandenen Mods aktivieren. Dann greifen die Original-Deinstallationsroutinen auf die korrekte Dateikette zu.'}
   $st=Get-Status
   $removeHM=$names -contains 'EDHM'
   $removeUP=$names -contains 'EDUP'
-  $removeAtmos=($names -contains 'Atmospheres') -or ($removeHM -and $st.Atmospheres)
-  if($removeHM -and $st.Atmospheres){Write-Host 'EDHM wird von Atmospheres benoetigt; Atmospheres wird zuerst entfernt.'}
+  $removeAtmos=$names -contains 'Atmospheres'
+  if($removeHM -and $st.Atmospheres -and !$removeAtmos){throw 'Atmospheres braucht EDHM. Bitte Atmospheres zur Deinstallation ebenfalls ausdruecklich auswaehlen.'}
   Write-Host ('Deinstallation: '+(@(if($removeAtmos){'Atmospheres'};if($removeHM){'EDHM + EDHM UI'};if($removeUP){'ED-UP + Launcher'}) -join ', ')) -ForegroundColor Cyan
   Write-Host 'HUD-Themes, persoenliche Einstellungen und Sicherungen bleiben erhalten. Die EDHM UI / ED-UP Launcher-App gilt fuer den ganzen Windows-Benutzer.'
-  if(!(Confirm-Manager ('Wirklich deinstallieren? '+(@(if($removeAtmos){'Atmospheres'};if($removeHM){'EDHM + EDHM UI'};if($removeUP){'ED-UP + Launcher'}) -join ', ')))){Write-Host 'Abgebrochen. Keine Aenderung.';return}
+  if(!$alreadyConfirmed -and !(Confirm-Manager ('Wirklich deinstallieren? '+(@(if($removeAtmos){'Atmospheres'};if($removeHM){'EDHM + EDHM UI'};if($removeUP){'ED-UP + Launcher'}) -join ', ')))){Write-Host 'Abgebrochen. Keine Aenderung.';return}
   Require-Closed
   $backup=Join-Path $profilePath ('Deinstallation-'+(Get-Date -Format yyyyMMdd-HHmmss)+'-'+[guid]::NewGuid().ToString('N').Substring(0,6))
   New-Item -ItemType Directory -Path $backup -Force|Out-Null

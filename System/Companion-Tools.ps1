@@ -108,7 +108,7 @@ function Install-Companion([string]$name,[bool]$force){
   }
   Write-Host "$name installiert; Autostart ist separat aktivierbar."
 }
-function Invoke-CompanionAction([string]$mode,[string[]]$names){
+function Invoke-CompanionAction([string]$mode,[string[]]$names,[switch]$alreadyConfirmed){
   if(!$names.Count){return}
   $flags=Get-CompanionFlags
   if($mode -in @('Enable','Disable','Uninstall')){
@@ -116,7 +116,7 @@ function Invoke-CompanionAction([string]$mode,[string[]]$names){
     if($mode -eq 'Uninstall'){Write-Host 'Portable Zusatztools werden in eine Sicherung verschoben. Externe Installationen nur ueber eindeutige Windows-MSI-Deinstallation; sonst Windows-Einstellungen.'}
     else{Write-Host 'AN/AUS steuert den gemeinsamen Start mit Elite, nicht den Aufruf ausserhalb des Managers. Laufende Programme werden nicht zwangsweise beendet.'}
     if($mode -eq 'Enable' -and $names -contains 'EDCoPilot'){Write-Host 'EDCoPilot meldet laut Anbieter beim Start Commander-Name und Clientversion sowie beim Beenden Nutzungsstatistik. Siehe https://www.razzafrag.com/'}
-    if(!(Confirm-Manager ('Zusatztool-Aktion bestaetigen: '+$mode+' / '+($names -join ', ')))){return}
+    if(!$alreadyConfirmed -and !(Confirm-Manager ('Zusatztool-Aktion bestaetigen: '+$mode+' / '+($names -join ', ')))){return}
   }
   foreach($name in $names){
     switch($mode){

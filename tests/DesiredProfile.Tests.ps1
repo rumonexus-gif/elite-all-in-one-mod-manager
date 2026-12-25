@@ -59,3 +59,18 @@ Reset-Test;$script:installed.Atmospheres=$false;$script:active.Atmospheres=$fals
 try{Invoke-DesiredProfile @('Atmospheres') @();throw 'Expected failure'}catch{Assert ($_.Exception.Message -eq 'Mock install failure') 'expected install failure'}
 Assert ($script:active.EDHM -and !$script:active.Atmospheres -and !$script:active.EDUP) 'restore prior profile on failed install'
 Write-Host 'PASS: 6 desired graphics combinations, companion flags, cancellation, install and rollback orchestration.'
+function Remove-SelectedMods([string[]]$names,[switch]$alreadyConfirmed){
+  Assert $alreadyConfirmed 'uninstall confirmed'
+  foreach($n in $names){$script:installed[$n]=$false;$script:active[$n]=$false}
+}
+function Invoke-CompanionAction($mode,$names,[switch]$alreadyConfirmed){Assert $alreadyConfirmed 'companion uninstall confirmed';foreach($n in $names){$script:tools=@($script:tools|Where-Object {$_ -ne $n})}}
+Reset-Test
+Invoke-SelectedUninstall @('EDUP') @()
+Assert (!$script:installed.EDUP -and $script:installed.EDHM -and $script:installed.Atmospheres) 'uninstall selected only'
+Reset-Test
+try{Invoke-SelectedUninstall @('EDHM') @();throw 'Expected dependency rejection'}catch{Assert ($_.Exception.Message -like 'Atmospheres braucht EDHM*') 'dependency rejection'}
+Assert ($script:installed.Values -notcontains $false) 'dependency rejection changes nothing'
+Reset-Test;$script:approved=$false
+Invoke-SelectedUninstall @('EDUP') @('SrvSurvey')
+Assert ($script:installed.Values -notcontains $false -and 'SrvSurvey' -in $script:tools) 'uninstall cancelled'
+Write-Host 'PASS: selected-only uninstall, dependency guard and cancellation.'

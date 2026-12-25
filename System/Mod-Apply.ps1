@@ -56,3 +56,36 @@ function Invoke-DesiredProfile([string[]]$graphics,[string[]]$extras){
     throw $originalError
   }finally{$script:CopilotConsent=$false}
 }
+
+# Uninstall is a separate, explicitly confirmed action on checked components only.
+function Invoke-SelectedUninstall([string[]]$graphics,[string[]]$extras){
+  if(!$graphics.Count -and !$extras.Count){throw 'Bitte mindestens einen Mod auswaehlen.'}
+  $st=Get-Status
+  if('EDHM' -in $graphics -and $st.Atmospheres -and 'Atmospheres' -notin $graphics){
+    throw 'Atmospheres braucht EDHM. Bitte Atmospheres zur Deinstallation ebenfalls ausdruecklich auswaehlen.'
+  }
+  if(!(Confirm-Manager ('Wirklich deinstallieren? '+(@($graphics)+@($extras) -join ', ')+'. Andere Mods bleiben installiert.'))){Write-Host 'Abgebrochen. Keine Aenderung.';return}
+  $allGraphics=@('EDHM','EDUP','Atmospheres')
+  $prior=Get-Activation
+  $before=@($allGraphics|Where-Object {$prior.$_})
+  $temporarilyEnabled=$false
+  if($graphics.Count){
+    Require-Closed
+    if(Read-Profile){
+      $installed=@($allGraphics|Where-Object {$st.$_})
+      Set-ModActivation $true $installed -exact -alreadyConfirmed
+      $temporarilyEnabled=$true
+    }
+    try{Remove-SelectedMods $graphics -alreadyConfirmed}
+    finally{
+      if($temporarilyEnabled){
+        # Preserve the prior activity of everything that remains installed.
+        $remaining=Get-Status
+        $restore=@($before|Where-Object {$remaining.$_})
+        Set-ModActivation $true $restore -exact -alreadyConfirmed
+      }
+    }
+  }
+  if($extras.Count){Invoke-CompanionAction 'Uninstall' $extras -alreadyConfirmed}
+  $null=Show-Status
+}

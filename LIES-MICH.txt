@@ -14,7 +14,7 @@ Bestaetige mit Ja/Nein per Mausklick. Deinstallieren bleibt separat.
    ED-UP ist optional. Abgewählte, bereits installierte Mods bleiben erhalten.
 4. "Bestand prüfen" erkennt Installationen und den Spielpfad automatisch.
    Falls nötig "Spielordner wählen" anklicken.
-5. "Installieren / aktualisieren" installiert fehlende ausgewählte Teile
+5. "Auswahl anwenden / aktualisieren" installiert und aktiviert ausgewählte Teile
    bzw. aktualisiert ältere, unterstützte Versionen. Intakte Mods bleiben
    unverändert. Unbekannte oder neuere, nicht getestete Versionen werden
    nicht blind überschrieben.
@@ -31,19 +31,22 @@ Bestaetige mit Ja/Nein per Mausklick. Deinstallieren bleibt separat.
    Keine Passwörter im allgemeinen Antwortfeld des Managers eingeben.
 
 MODS AN / AUS / DEINSTALLIEREN
-- Setze die Haken bei den Mods, auf die sich deine Aktion beziehen soll.
-- Aktivieren/Deaktivieren: schaltet die ausgewählten Mods gemeinsam um.
-  Nicht ausgewählte Mods behalten ihren Zustand. Atmospheres benötigt EDHM;
-  wird EDHM deaktiviert, wird auch Atmospheres deaktiviert.
-- Der Manager zeigt zuerst den neuen Zustand und wartet im Antwortfeld
-  auf JA (NEIN bricht ab). Keine automatische Deinstallation.
+- Haken bestimmen die Auswahl. "Auswahl anwenden / aktualisieren" richtet
+  angehakte Mods ein und aktiviert sie; nicht angehakte werden deaktiviert.
+  Atmospheres benötigt EDHM, daher wird EDHM bei Auswahl mit aktiviert.
+- Der Manager zeigt zuerst den neuen Zustand und öffnet einen Ja/Nein-Dialog.
+  Kein Haken bedeutet keine Deinstallation; auch alle AUS sind möglich.
+- "Deinstallieren" entfernt ausschließlich angehakte Mods nach Bestätigung.
+  Ist Atmospheres installiert, muss es zur Entfernung von EDHM ebenfalls
+  ausdrücklich ausgewählt sein.
 - Installiert / AN bzw. Installiert / AUS wird separat angezeigt.
 - Elite und alle beteiligten Launcher müssen vor Änderungen geschlossen sein.
 - Die Mod-DLLs und Einstellungen werden lokal gesichert. ED-UP AUS schaltet
   den Grafik- und VR-Hook ab, belässt jedoch die installierten Upscaler-
   Bibliotheken; es ist keine vollständig unveränderte Vanilla-Installation.
-- Wenn ein Profil deaktivierte Mods enthält, zuerst alle installierten Mods
-  aktivieren, bevor Installieren / Neu installieren / Deinstallieren benutzt wird.
+- Bei Apply oder Deinstallation stellt der Manager vorhandene deaktivierte
+  Grafikmodule bei Bedarf vorübergehend für die Originalinstaller wieder her.
+  Für die separate Neuinstallation zunächst alle vorhandenen Mods aktivieren.
 - Deinstallieren ist ein gesonderter bestätigungspflichtiger Vorgang.
   Atmospheres: Original-Setup "Restore previous files", danach schließen.
   ED-UP: Original-Launcher-Deinstallation. EDHM: Mod-Lader und UI werden
@@ -112,7 +115,7 @@ NEU IN VERSION 2.2 / 2.3
 DE/EN-Auswahl oben rechts. Oberfläche und die wichtigsten Status- und
 Bestätigungsmeldungen sind auf Deutsch und Englisch verfügbar. Technische
 Detailmeldungen und Original-Installationsdialoge können anderssprachig sein.
-JA/NEIN oder YES/NO werden im Antwortfeld verstanden.
+Bestätigungen erscheinen als anklickbare Ja/Nein-Dialoge.
 Zusatztools (optional, anfangs nicht angewählt):
 - EDCoPilot 1.11.797: sprechender Bordassistent. Offizieller MSI-Installer.
   Der Anbieter meldet Commander-Name/Client-Version beim Start und Nutzungs-
@@ -143,18 +146,21 @@ Reinstall and uninstall remain separate. Companion ON/OFF controls auto-launch.
 4. Install/update downloads missing supported components from original
    developers and verifies SHA-256 checksums. Existing valid installations
    are not automatically removed. Reinstall is a separate explicit action.
-5. Enable/Disable saves and applies the selected graphics-mod configuration.
-   Atmospheres requires EDHM; disabling EDHM also disables Atmospheres.
-   Answer YES (or JA) in the reply field; NO or NEIN cancels.
+5. Apply selection / update saves the complete desired profile.
+   Atmospheres requires EDHM and enables it if selected. Click Yes or No.
+   Unchecked components stay installed but disabled.
 6. Before switching, close Elite and related launchers. Disabled graphics
    mods remain installed. ED-UP off disables its graphics and VR hooks,
    but existing upscaling libraries remain. Not a full vanilla restoration.
-7. For EDCopilot, SrvSurvey and EDDiscovery, Enable/Disable sets auto-launch
+7. For EDCopilot, SrvSurvey and EDDiscovery, selection sets auto-launch
    when you start Elite from the manager. It does not kill running apps.
    EDCoPilot requires consent to the vendor's usage reporting.
-8. Enable all installed graphics mods before repair/reinstall/uninstall
-   so the official installers receive the expected file chain.
-9. Uninstall is explicit; selected portable companion folders are moved
+8. Apply and Uninstall temporarily restore installed graphics components if
+   needed for original installers. For separate Reinstall, enable all installed
+   graphics mods first.
+9. Uninstall applies only to checked components, after a click confirmation.
+   If Atmospheres is installed, select it expressly before removing EDHM.
+   Selected portable companion folders are moved
    into a backup, registered MSI apps use Windows uninstall. Personal
    settings/themes are retained where possible. If an unknown external
    installation cannot be verified, use its original uninstaller.

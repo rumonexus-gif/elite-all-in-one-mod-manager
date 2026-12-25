@@ -53,7 +53,7 @@ namespace EliteAllInOne {
 {"Vorgang läuft","Operation running"},
 {"Vorgang läuft …","Working …"},
 {"Wird geprüft …","Checking …"},
-{"Haken = installieren, aktualisieren, aktivieren. Ohne Haken = deaktivieren. Zusatztools: Autostart.","Checked = install, update and enable. Unchecked = disable. Companion tools: auto-launch."},
+{"Haken = AN / für Aktionen gewählt. Ohne Haken = AUS beim Anwenden. Atmospheres braucht EDHM.","Checked = ON / selected for actions. Unchecked = OFF on Apply. Atmospheres requires EDHM."},
 {"Odyssey-Ordner mit EliteDangerous64.exe auswählen","Choose the Odyssey folder containing EliteDangerous64.exe"},
 {"Bitte mindestens einen Mod auswählen.","Select at least one mod or tool."},
 {"Systemdateien fehlen. Bitte die gesamte ZIP entpacken.","System files are missing. Extract the entire ZIP."},
@@ -165,7 +165,7 @@ namespace EliteAllInOne {
       hintLabel=new Label{Text="Atmospheres benötigt EDHM. ED-UP ist optional.",ForeColor=dim,Font=new Font("Segoe UI",9),Dock=DockStyle.Fill,TextAlign=ContentAlignment.MiddleLeft};
       left.Controls.Add(hintLabel,0,2);middle.Controls.Add(left,0,0);
       edhm.Checked=edup.Checked=atmos.Checked=false;
-      edhm.CheckedChanged+=delegate{if(!syncing&&!edhm.Checked)atmos.Checked=false;SyncSelection();};edup.CheckedChanged+=delegate{SyncSelection();};atmos.CheckedChanged+=delegate{if(!syncing&&atmos.Checked)edhm.Checked=true;SyncSelection();};copilot.CheckedChanged+=delegate{SyncSelection();};survey.CheckedChanged+=delegate{SyncSelection();};discovery.CheckedChanged+=delegate{SyncSelection();};
+      edhm.CheckedChanged+=delegate{SyncSelection();};edup.CheckedChanged+=delegate{SyncSelection();};atmos.CheckedChanged+=delegate{SyncSelection();};copilot.CheckedChanged+=delegate{SyncSelection();};survey.CheckedChanged+=delegate{SyncSelection();};discovery.CheckedChanged+=delegate{SyncSelection();};
       var right=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=1,RowCount=4,BackColor=panel,Padding=new Padding(14),Margin=new Padding(0)};
       right.RowStyles.Add(new RowStyle(SizeType.Absolute,34));right.RowStyles.Add(new RowStyle(SizeType.Percent,100));right.RowStyles.Add(new RowStyle(SizeType.Absolute,40));right.RowStyles.Add(new RowStyle(SizeType.Absolute,36));
       var logTitle=new Label{Text="MOD-STATUS / AKTIONS-PROTOKOLL",Font=new Font("Segoe UI",10,FontStyle.Bold),ForeColor=dim,Dock=DockStyle.Fill,TextAlign=ContentAlignment.MiddleLeft};right.Controls.Add(logTitle,0,0);
@@ -203,7 +203,7 @@ namespace EliteAllInOne {
     void SyncSelection(){
       if(syncing)return;syncing=true;
       edhm.Enabled=!busy;
-      hintLabel.Text=T("Haken = installieren, aktualisieren, aktivieren. Ohne Haken = deaktivieren. Zusatztools: Autostart.");
+      hintLabel.Text=T("Haken = AN / für Aktionen gewählt. Ohne Haken = AUS beim Anwenden. Atmospheres braucht EDHM.");
       if(!busy){install.Enabled=true;repair.Enabled=uninstall.Enabled=HasSelection();}syncing=false;
     }
     bool HasSelection(){return edhm.Checked||edup.Checked||atmos.Checked||copilot.Checked||survey.Checked||discovery.Checked;}
@@ -245,7 +245,7 @@ namespace EliteAllInOne {
     }
     string ConfirmText(string s){
       if(!english)return s;
-      return s.Replace("Auswahl anwenden?","Apply selection?").Replace("AN / Install / Update","ON / Install / Update").Replace(" : AUS"," : OFF").Replace("nicht ausgewaehlte Mods bleiben installiert.","unselected mods remain installed.").Replace("Geplante Aktivierung:","Planned activation:").Replace(" : AN"," : ON").Replace("Wirklich deinstallieren?","Really uninstall?").Replace("Zusatztool-Aktion bestaetigen:","Confirm companion action:").Replace("EDCoPilot Nutzungsdaten (Commander-Name, Clientversion und Nutzungsstatistik) akzeptieren?","Accept EDCoPilot usage reporting (commander name, client version and usage statistics)?").Replace("Gesichert auf EDHM/Atmospheres umstellen?","Switch to EDHM/Atmospheres with backup?").Replace("Originale EDHM-DLL einsetzen und vorherige Datei sichern?","Install the original EDHM DLL and back up the previous file?");
+      return s.Replace("Auswahl anwenden?","Apply selection?").Replace("AN / Install / Update","ON / Install / Update").Replace(" : AUS"," : OFF").Replace("nicht ausgewaehlte Mods bleiben installiert.","unselected mods remain installed.").Replace("Geplante Aktivierung:","Planned activation:").Replace(" : AN"," : ON").Replace("Wirklich deinstallieren?","Really uninstall?").Replace("Andere Mods bleiben installiert.","Other mods remain installed.").Replace("Zusatztool-Aktion bestaetigen:","Confirm companion action:").Replace("EDCoPilot Nutzungsdaten (Commander-Name, Clientversion und Nutzungsstatistik) akzeptieren?","Accept EDCoPilot usage reporting (commander name, client version and usage statistics)?").Replace("Gesichert auf EDHM/Atmospheres umstellen?","Switch to EDHM/Atmospheres with backup?").Replace("Originale EDHM-DLL einsetzen und vorherige Datei sichern?","Install the original EDHM DLL and back up the previous file?");
     }
     void HandleConfirmation(string question){
       var current=worker;if(current==null||current.HasExited)return;
