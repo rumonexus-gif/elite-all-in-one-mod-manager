@@ -4,6 +4,12 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      original_standalone_test:
+        description: Verify the original downloadable Standalone package in an isolated folder
+        required: false
+        default: false
+        type: boolean
 permissions:
   contents: read
 jobs:
@@ -23,6 +29,10 @@ jobs:
       - name: Test standalone filesystem transactions
         shell: powershell
         run: .\tests\StandaloneFiles.Tests.ps1
+      - name: Test original standalone package (manual only)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.original_standalone_test }}
+        shell: powershell
+        run: .\tests\StandalonePackage.Tests.ps1
       - name: Verify status parsing
         shell: powershell
         run: .\tests\StatusParser.Tests.ps1
