@@ -30,6 +30,9 @@ try {
   $before=Hash (Join-Path $root 'd3dx.ini');$beforeUser=Hash (Join-Path $root 'd3dx_user.ini')
   $script:up=$false
   Enable-Standalone $false
+  Write-Host ('Check: primary '+(Hash $dll)+' expected '+$atmosHash+' state '+(Test-Path -LiteralPath $standaloneState))
+  Get-StandaloneEntries|Format-Table -AutoSize|Out-Host
+  Get-Content -LiteralPath $standaloneState|Out-Host
   Assert ((Hash $dll) -eq $atmosHash -and (Get-StandaloneState)) 'Standalone placed in primary slot'
   Assert ((Hash (Join-Path $root 'd3dx.ini')) -ne $before) 'standalone config used'
   Set-Content -LiteralPath (Join-Path $root 'd3dx_user.ini') -Value 'user changed standalone' -Encoding ASCII
