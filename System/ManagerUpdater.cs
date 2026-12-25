@@ -189,7 +189,7 @@ namespace EliteAllInOne {
                 if(FileHash(exe)!=FileHash(Application.ExecutablePath))throw new InvalidDataException("Original manager identity changed.");
                 int pid;if(!Int32.TryParse(args[3],out pid)||pid<=0)throw new InvalidDataException("Invalid parent ID.");
                 Process p=null;try{p=Process.GetProcessById(pid);}catch(ArgumentException){}
-                if(p!=null){using(p){if(!String.Equals(Path.GetFullPath(p.MainModule.FileName),exe,StringComparison.OrdinalIgnoreCase))throw new IOException("Parent process is not the manager.");if(!p.WaitForExit(30000))throw new IOException("Close the old manager first.");}}
+                if(p!=null){using(p){if(!p.HasExited && !p.WaitForExit(30000))throw new IOException("Close the old manager first.");}}
                 string manifestPath=Path.Combine(stage,"manifest.txt");
                 if(!Regex.IsMatch(args[4],@"^[a-f0-9]{64}$")||FileHash(manifestPath)!=args[4])throw new InvalidDataException("Approved manifest was changed.");
                 var m=Parse(File.ReadAllText(manifestPath));
