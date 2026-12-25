@@ -35,6 +35,10 @@ Extract the complete ZIP, open START.exe and select your language. Check the exi
 
 The current publicly distributed binary is unsigned. Windows may show a security warning. Only run software whose source you have reviewed and verified; do not disable Windows security features. A publicly trusted code-signing process is being evaluated, but is not yet available.
 
+## Manager updates
+
+At launch the manager checks its official download website for a newer version. It asks for confirmation before replacing the manager itself. Updates require matching SHA-256 digests and sizes from the website and the official GitHub release. The update backs up manager files and does not reinstall or remove game mods, companion programs, or personal settings. This does not yet replace trusted code signing; releases are currently unsigned. If the check cannot reach the sources, the manager remains usable.
+
 ## Build from source
 
 On Windows with .NET Framework 4.x and Windows PowerShell, run `powershell -NoProfile -File .\build.ps1`. The output is placed in `dist/Elite-All-in-One-Portable`. The build compiles the manager's own C# file and copies the manager's own scripts and documentation. No third-party mod packages are downloaded or included during the build.

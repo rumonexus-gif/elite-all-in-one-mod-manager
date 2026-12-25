@@ -20,6 +20,9 @@ jobs:
       - name: Verify status parsing
         shell: powershell
         run: .\tests\StatusParser.Tests.ps1
+      - name: Test manager self-update
+        shell: powershell
+        run: .\tests\ManagerUpdater.Tests.ps1
       - name: Upload unsigned manager
         uses: actions/upload-artifact@v4
         with:
