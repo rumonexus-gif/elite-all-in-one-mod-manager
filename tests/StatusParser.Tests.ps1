@@ -1,5 +1,5 @@
 $ErrorActionPreference='Stop'
-Add-Type -Path (Join-Path $PSScriptRoot '..\dist\Elite-All-in-One-Portable\START.exe')
+[void][Reflection.Assembly]::LoadFrom((Join-Path $PSScriptRoot '..\dist\Elite-All-in-One-Portable\START.exe'))
 $flags=@{}
 $rows=@(
  'EDCoPilot         Vorhanden / OK',
