@@ -15,7 +15,7 @@ function Require-Closed{}
 function Get-Status{return [pscustomobject]@{EDHM=$true;EDUP=$false;Atmospheres=$false;Active_EDHM=$false;Active_EDUP=$false;Active_Atmospheres=$false}}
 function Get-Package($name,$url,$expected){
   $file=Join-Path $test $name
-  curl.exe -L --fail --max-time 120 $url -o $file
+  curl.exe --silent --show-error -L --fail --max-time 120 $url -o $file
   Assert ($LASTEXITCODE -eq 0 -and (Hash $file) -eq $expected) 'official download SHA256'
   return $file
 }

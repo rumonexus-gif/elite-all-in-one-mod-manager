@@ -208,6 +208,11 @@ function Invoke-ManagerProfile([string[]]$graphics,[string[]]$extras){
   $old=Get-StandaloneState
   $standalone='Atmospheres' -in $graphics -and 'EDHM' -notin $graphics
   $baseGraphics=@($graphics|Where-Object {$_ -ne 'Atmospheres' -or !$standalone})
+  if($old -and $standalone -and [bool]$old.WithUP -eq ('EDUP' -in $graphics)){
+    $flags=Get-CompanionFlags
+    $sameExtras=@($companionCatalog.Keys|Where-Object {[bool]$flags[$_] -ne ($_ -in $extras) -or ($_ -in $extras -and !(Get-Companion $_))}).Count -eq 0
+    if($sameExtras){Write-Host 'Standalone-Auswahl bereits aktiv; keine Neuinstallation oder Profilwechsel.';$null=Show-Status;return}
+  }
   if(!$old -and !$standalone){Invoke-DesiredProfile $graphics $extras;return}
   $variant=if($standalone){'Standalone 2026.12.23.1 (kein EDHM; ED-UP-Kette experimentell)'}elseif('Atmospheres' -in $graphics){'EDHM-Ausgabe 2026.12.23.2'}else{'AUS'}
   Write-Host "Atmospheres: $variant. Die Haken bestimmen das Profil; nicht ausgewaehlte Mods bleiben installiert."

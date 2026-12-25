@@ -3,6 +3,8 @@ $root=Join-Path $env:TEMP ('EliteStandalone-'+[guid]::NewGuid().ToString('N'))
 $profilePath=Join-Path $root 'profiles';New-Item -ItemType Directory -Path $profilePath -Force|Out-Null
 $dll=Join-Path $root 'd3d11.dll';$chain=Join-Path $root 'd3d11_edhm.dll';$cfg=Join-Path $root 'edup.ini'
 $atmosHash='atmos';$edupHash='edup'
+$companionCatalog=[ordered]@{}
+function Get-CompanionFlags{return @{}}
 . (Join-Path $PSScriptRoot '..\System\Mod-Standalone.ps1')
 function Assert($condition,$name){if(!$condition){throw "FAILED: $name"}}
 function Reset-Test{
@@ -39,6 +41,8 @@ try{
   Invoke-ManagerProfile @('Atmospheres') @()
   Assert ($script:cached -and $script:state -and !$script:state.WithUP -and !(Get-ManagerStatus).Active_EDHM -and (Get-ManagerStatus).Active_Atmospheres) 'standalone selected alone'
   Assert ($script:installed.EDHM -and $script:installed.Atmospheres -and $script:installed.EDUP) 'no unselected mods removed'
+  Invoke-ManagerProfile @('Atmospheres') @()
+  Assert ($script:restore -eq 0) 'unchanged standalone profile is untouched'
   Invoke-ManagerProfile @('EDUP','Atmospheres') @()
   Assert ($script:state.WithUP -and $script:installed.Active_EDUP -and !$script:installed.Active_EDHM) 'standalone with EDUP, no EDHM'
   Invoke-ManagerProfile @('EDHM','Atmospheres') @()
