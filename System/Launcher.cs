@@ -33,8 +33,6 @@ namespace EliteAllInOne {
 {"MOD-STATUS / AKTIONS-PROTOKOLL","MOD STATUS / ACTION LOG"},
 {"Antworten","Reply"},
 {"Antwortfeld nur für Ordner- oder Nummernauswahl. Bestätigungen per Klick.","Reply field for folder or numbered selection only. Confirm by clicking."},
-{"Bestand prüfen","Check installation"},
-{"Updates prüfen","Check mod updates"},
 {"Manager ist aktuell.","Manager is up to date."},
 {"Manager-Update","Manager update"},
 {"Auswahl anwenden / aktualisieren","Apply selection / update"},
@@ -132,7 +130,7 @@ namespace EliteAllInOne {
     RichTextBox log;
     TextBox input;
     ProgressBar progress;
-    Button response, find, install, repair, check, updates, play, readme, uninstall, discord, website;
+    Button response, find, install, repair, play, readme, uninstall, discord, website;
     Process worker;
     UpdateManifest pendingStartupUpdate;
     bool busy=false, syncing=false;
@@ -180,11 +178,11 @@ namespace EliteAllInOne {
       reply.Controls.Add(input,0,0);reply.Controls.Add(response,1,0);right.Controls.Add(reply,0,2);
       var helperLabel=new Label{Text="Antwortfeld nur für Ordner- oder Nummernauswahl. Bestätigungen per Klick.",ForeColor=dim,Font=new Font("Segoe UI",8.5f),Dock=DockStyle.Fill,TextAlign=ContentAlignment.MiddleLeft};right.Controls.Add(helperLabel,0,3);middle.Controls.Add(right,1,0);
       var actionGrid=new TableLayoutPanel{Dock=DockStyle.Fill,RowCount=2,ColumnCount=1,BackColor=bg,Margin=new Padding(0)};actionGrid.RowStyles.Add(new RowStyle(SizeType.Percent,50));actionGrid.RowStyles.Add(new RowStyle(SizeType.Percent,50)); var actions=new FlowLayoutPanel{Dock=DockStyle.Fill,AutoScroll=true,FlowDirection=FlowDirection.LeftToRight,WrapContents=false,Padding=new Padding(0,3,0,0),BackColor=bg,Margin=new Padding(0)};
-      check=Button("Bestand prüfen",false,144);updates=Button("Updates prüfen",false,143);install=Button("Auswahl anwenden / aktualisieren",true,275);repair=Button("Neu installieren",false,160);play=Button("Elite starten",false,134);readme=Button("Anleitung",false,106);
-      actions.Controls.AddRange(new Control[]{check,updates,install,repair,play,readme});actionGrid.Controls.Add(actions,0,0);
+      install=Button("Auswahl anwenden / aktualisieren",true,275);repair=Button("Neu installieren",false,160);play=Button("Elite starten",false,134);readme=Button("Anleitung",false,106);
+      actions.Controls.AddRange(new Control[]{install,repair,play,readme});actionGrid.Controls.Add(actions,0,0);
       var controls=new FlowLayoutPanel{Dock=DockStyle.Fill,AutoScroll=true,FlowDirection=FlowDirection.LeftToRight,WrapContents=false,BackColor=bg,Margin=new Padding(0)}; uninstall=Button("Deinstallieren",false,146);discord=Button("Discord / Support",false,165);website=Button("Webseite",false,126);website.Click+=delegate{Process.Start(new ProcessStartInfo("https://elite-all-in-one-mod-manager.iwuffwuffi.chatgpt.site"){UseShellExecute=true});};controls.Controls.AddRange(new Control[]{uninstall,discord,website});actionGrid.Controls.Add(controls,0,1);main.Controls.Add(actionGrid,0,2);
       uninstall.Click+=delegate{Run("Uninstall");};discord.Click+=delegate{try{string f=Path.Combine(root,"System","Support-Discord.txt");string url=File.Exists(f)?File.ReadAllText(f).Trim():"";Uri u;if(!Uri.TryCreate(url,UriKind.Absolute,out u)||u.Scheme!="https"||(u.Host!="discord.gg"&&u.Host!="discord.com")){MessageBox.Show(this,T("Support-Link noch nicht eingerichtet."),"Discord / Support");return;}Process.Start(new ProcessStartInfo(url){UseShellExecute=true});}catch(Exception e){Append("Discord: "+e.Message+"\n",orange);}};
-      check.Click+=delegate{Run("Check");};updates.Click+=delegate{Run("Updates");};install.Click+=delegate{Run("Apply");};repair.Click+=delegate{if(HasSelection() && MessageBox.Show(this,T("Die ausgewählten Mods werden erneut eingerichtet. Vorhandene Einstellungen werden gesichert. Bei Atmospheres muss dessen offizieller Setup-Dialog die vorige Installation wiederherstellen, bevor neu installiert wird. Nicht ausgewählte Mods bleiben erhalten.\n\nFortfahren?"),T("Neuinstallation bestätigen"),MessageBoxButtons.YesNo,MessageBoxIcon.Question)==DialogResult.Yes)Run("Reinstall");};
+      install.Click+=delegate{Run("Apply");};repair.Click+=delegate{if(HasSelection() && MessageBox.Show(this,T("Die ausgewählten Mods werden erneut eingerichtet. Vorhandene Einstellungen werden gesichert. Bei Atmospheres muss dessen offizieller Setup-Dialog die vorige Installation wiederherstellen, bevor neu installiert wird. Nicht ausgewählte Mods bleiben erhalten.\n\nFortfahren?"),T("Neuinstallation bestätigen"),MessageBoxButtons.YesNo,MessageBoxIcon.Question)==DialogResult.Yes)Run("Reinstall");};
       play.Click+=delegate{Run("Play");};readme.Click+=delegate{try{Process.Start(new ProcessStartInfo(Path.Combine(root,"LIES-MICH.txt")){UseShellExecute=true});}catch(Exception e){Append("Anleitung: "+e.Message+"\n",orange);}};
       var footer=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=2,RowCount=2,Margin=new Padding(0),BackColor=bg};
       footer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));footer.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,353));footer.RowStyles.Add(new RowStyle(SizeType.Absolute,22));footer.RowStyles.Add(new RowStyle(SizeType.Absolute,11));
@@ -217,7 +215,7 @@ namespace EliteAllInOne {
       using(var f=new FolderBrowserDialog{Description=T("Odyssey-Ordner mit EliteDangerous64.exe auswählen"),ShowNewFolderButton=false}){if(f.ShowDialog(this)==DialogResult.OK){manualPath=f.SelectedPath;pathLabel.Text=manualPath;Run("Check");}}
     }
     void SetBusy(bool value,string stage){
-      busy=value;check.Enabled=updates.Enabled=play.Enabled=find.Enabled=readme.Enabled=discord.Enabled=website.Enabled=!value;install.Enabled=!value;repair.Enabled=uninstall.Enabled=!value&&HasSelection();
+      busy=value;play.Enabled=find.Enabled=readme.Enabled=discord.Enabled=website.Enabled=!value;install.Enabled=!value;repair.Enabled=uninstall.Enabled=!value&&HasSelection();
       edup.Enabled=atmos.Enabled=copilot.Enabled=survey.Enabled=discovery.Enabled=!value;edhm.Enabled=!value;input.Enabled=response.Enabled=value;
       progress.Style=value?ProgressBarStyle.Marquee:ProgressBarStyle.Continuous;progress.MarqueeAnimationSpeed=value?30:0;progress.Value=0;progressLabel.Text=T(stage);language.Enabled=!value;
     }
