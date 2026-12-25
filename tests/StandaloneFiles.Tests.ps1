@@ -14,8 +14,8 @@ function Get-Status{return [pscustomobject]@{EDHM=$true;EDUP=$script:up;Atmosphe
 . (Join-Path $PSScriptRoot '..\System\Mod-Standalone.ps1')
 function Ensure-StandalonePackage{}
 function Get-StandaloneEntries {
-  foreach($f in Get-ChildItem -LiteralPath (Join-Path $standaloneDir 'game') -File -Recurse){
-    [pscustomobject]@{Relative=$f.FullName.Substring($standaloneDir.Length+1).Replace('\','/');Hash=(Hash $f.FullName)}
+  foreach($rel in 'game/d3d11.dll','game/d3dx.ini','game/d3dx_user.ini','game/shaders/weather.bin'){
+    [pscustomobject]@{Relative=$rel;Hash=(Hash (Join-Path $standaloneDir $rel))}
   }
 }
 try {
@@ -30,9 +30,6 @@ try {
   $before=Hash (Join-Path $root 'd3dx.ini');$beforeUser=Hash (Join-Path $root 'd3dx_user.ini')
   $script:up=$false
   Enable-Standalone $false
-  Write-Host ('Check: primary '+(Hash $dll)+' expected '+$atmosHash+' state '+(Test-Path -LiteralPath $standaloneState))
-  Get-StandaloneEntries|Format-Table -AutoSize|Out-Host
-  Get-Content -LiteralPath $standaloneState|Out-Host
   Assert ((Hash $dll) -eq $atmosHash -and (Get-StandaloneState)) 'Standalone placed in primary slot'
   Assert ((Hash (Join-Path $root 'd3dx.ini')) -ne $before) 'standalone config used'
   Set-Content -LiteralPath (Join-Path $root 'd3dx_user.ini') -Value 'user changed standalone' -Encoding ASCII

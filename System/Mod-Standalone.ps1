@@ -125,7 +125,9 @@ function Enable-Standalone([bool]$withUP){
   $backup=Join-Path $profilePath $backupName;New-Item -ItemType Directory -Path $backup|Out-Null
   $rows=New-Object 'System.Collections.Generic.List[object]'
   $privateSettings=Join-Path $profilePath 'Standalone-user-settings.ini'
-  foreach($entry in @(Get-StandaloneEntries|Where-Object Relative -like 'game/*')){
+  $gameEntries=@(Get-StandaloneEntries|Where-Object Relative -like 'game/*')
+  if('game/d3d11.dll' -notin $gameEntries.Relative -or 'game/d3dx.ini' -notin $gameEntries.Relative){throw 'Standalone-Dateiliste unvollstaendig.'}
+  foreach($entry in $gameEntries){
     $target=Get-StandaloneTarget $entry $withUP
     Assert-StandaloneSafePath $target $root;Test-ProfileLeaf $target
     $before=Hash $target

@@ -11,7 +11,7 @@ function Invoke-DesiredProfile([string[]]$graphics,[string[]]$extras,[switch]$al
   if(!$alreadyConfirmed -and !(Confirm-Manager ('Auswahl anwenden? '+($plan -join ' | ')+'; nicht ausgewaehlte Mods bleiben installiert.'))){Write-Host 'Abgebrochen. Keine Aenderung.';return}
   $script:CopilotConsent=$false
   if('EDCoPilot' -in $extras -and (!$flags['EDCoPilot'] -or !(Get-Companion 'EDCoPilot'))){
-    if(!(Confirm-Manager 'EDCoPilot Nutzungsdaten (Commander-Name, Clientversion und Nutzungsstatistik) akzeptieren?')){Write-Host 'Abgebrochen. Keine Aenderung.';return}
+    if(!(Confirm-Manager 'EDCoPilot Nutzungsdaten (Commander-Name, Clientversion und Nutzungsstatistik) akzeptieren?')){Write-Host 'Abgebrochen. Keine Aenderung.';if($alreadyConfirmed){throw 'Auswahl abgebrochen.'};return}
     $script:CopilotConsent=$true
   }
   $wantEDHM=$graphics -contains 'EDHM'
