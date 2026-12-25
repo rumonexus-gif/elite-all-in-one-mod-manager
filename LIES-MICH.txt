@@ -1,0 +1,188 @@
+﻿ELITE DANGEROUS - ALL-IN-ONE MOD MANAGER
+Version 2.3 | 25.12.2026
+Experimenteller, inoffizieller Windows-Kompatibilitätshelfer
+
+KURZSTART
+1. Die komplette ZIP in einen beschreibbaren Ordner entpacken.
+2. START.exe öffnen. Den Ordner System bitte nicht verschieben.
+3. Links die gewünschten Mods mit Haken auswählen:
+   EDHM + EDHM UI V3, ED Unofficial Patch (ED-UP), ED Atmospheres.
+   Atmospheres benötigt EDHM 23.00; die Abhängigkeit wird automatisch berücksichtigt.
+   ED-UP ist optional. Abgewählte, bereits installierte Mods bleiben erhalten.
+4. "Bestand prüfen" erkennt Installationen und den Spielpfad automatisch.
+   Falls nötig "Spielordner wählen" anklicken.
+5. "Installieren / aktualisieren" installiert fehlende ausgewählte Teile
+   bzw. aktualisiert ältere, unterstützte Versionen. Intakte Mods bleiben
+   unverändert. Unbekannte oder neuere, nicht getestete Versionen werden
+   nicht blind überschrieben.
+6. "Updates prüfen" zeigt aktuelle Versionen der Originalprojekte.
+   Neue Kombinationen müssen erst getestet werden.
+7. "Neu installieren" richtet die ausgewählten Mods gezielt neu ein.
+   Dies ist ausdrücklich eine separate Option mit Bestätigung und Sicherung.
+   Bei Atmospheres startet das Original-Setup gegebenenfalls zuerst mit
+   "Restore previous files"; danach wird Atmospheres neu installiert.
+   Nicht ausgewählte Mods werden nicht deinstalliert.
+8. "Elite starten" startet die installierte Kombination. Atmospheres nutzt
+   seinen geprüften originalen Klimahelfer. Im Frontier-Launcher selbst
+   anmelden und Play drücken. F2 für Atmospheres, F11 zum Neuladen.
+   Keine Passwörter im allgemeinen Antwortfeld des Managers eingeben.
+
+MODS AN / AUS / DEINSTALLIEREN
+- Setze die Haken bei den Mods, auf die sich deine Aktion beziehen soll.
+- Aktivieren/Deaktivieren: schaltet die ausgewählten Mods gemeinsam um.
+  Nicht ausgewählte Mods behalten ihren Zustand. Atmospheres benötigt EDHM;
+  wird EDHM deaktiviert, wird auch Atmospheres deaktiviert.
+- Der Manager zeigt zuerst den neuen Zustand und wartet im Antwortfeld
+  auf JA (NEIN bricht ab). Keine automatische Deinstallation.
+- Installiert / AN bzw. Installiert / AUS wird separat angezeigt.
+- Elite und alle beteiligten Launcher müssen vor Änderungen geschlossen sein.
+- Die Mod-DLLs und Einstellungen werden lokal gesichert. ED-UP AUS schaltet
+  den Grafik- und VR-Hook ab, belässt jedoch die installierten Upscaler-
+  Bibliotheken; es ist keine vollständig unveränderte Vanilla-Installation.
+- Wenn ein Profil deaktivierte Mods enthält, zuerst alle installierten Mods
+  aktivieren, bevor Installieren / Neu installieren / Deinstallieren benutzt wird.
+- Deinstallieren ist ein gesonderter bestätigungspflichtiger Vorgang.
+  Atmospheres: Original-Setup "Restore previous files", danach schließen.
+  ED-UP: Original-Launcher-Deinstallation. EDHM: Mod-Lader und UI werden
+  entfernt; Shaderdaten, HUD-Themes und persönliche Einstellungen bleiben
+  für eine spätere Neuinstallation erhalten.
+- Profil-Sicherungen liegen separat pro Spielordner unter
+  %LOCALAPPDATA%\EliteAllInOne\Profiles. Nicht weitergeben oder löschen,
+  solange Mods deaktiviert sind. Wenn ein externer Installer Dateien
+  verändert hat, stoppt der Manager statt unbemerkt Dateien zu überschreiben.
+- Bei vollendeter Aktion den Start über "Elite starten" verwenden.
+- Discord / Support öffnet den konfigurierten Support-Einladungslink.
+  Solange keiner hinterlegt ist, zeigt der Knopf einen Hinweis.
+- Die Mod-Liste und Aktionsleiste sind scrollbar, auch bei kleineren Fenstern.
+
+TESTSTAND VERSION 2.1
+Sämtliche sechs gültigen An/Aus-Kombinationen sowie mehrere Wechsel zurück
+zur vollständigen Kombination wurden mit originalen DLL-Kopien isoliert
+geprüft, ohne das laufende Spiel zu verändern. Fensterlayout bei kleiner
+und großer Auflösung geprüft. Deinstallationsablauf und tatsächliche
+Darstellung im Spiel sind nicht erneut vollständig getestet.
+
+INSTALLATIONSDIALOGE
+Bitte vor Änderungen Elite, EDHM UI und die beteiligten Launcher schließen.
+EDHM UI benötigt gegebenenfalls die normale Windows-Administratorfreigabe.
+Bei ED Atmospheres öffnet sich die Original-EXE. Klicke "Install EDHM build",
+bestätige die experimentelle Warnung, falls du installieren möchtest, und
+schließe das Original-Setup nach erfolgreichem Abschluss. Für die explizite
+Neuinstallation ist vorher "Restore previous files" erforderlich.
+Das Manager-Fenster bleibt währenddessen geöffnet.
+
+GETESTETES KOMPATIBILITÄTSPROFIL
+- EDHM 23.00
+- EDHM UI V3.0.76
+- ED Unofficial Patch v0.25.2 (Launcher 0.4.0)
+- ED Atmospheres EDHM Experimental Build 2026.12.23.2
+
+Der Manager sucht unter Steam-Bibliotheken, Epic-Manifests, Frontier-
+Standardpfaden und vorhandenen EDHM-/Atmospheres-Einstellungen.
+Sind mehrere Installationen vorhanden, fragt er nach der gewünschten.
+Die Kompatibilität basiert darauf, dass ED-UP in d3d11.dll aktiv bleibt
+und EDHM/Atmospheres über d3d11_edhm.dll lädt. Ohne ED-UP verwendet der
+EDHM/Atmospheres-Build seine normale d3d11.dll. Unbekannte DLLs werden
+nicht ohne ausdrückliche Freigabe übergangen.
+Downloads und Sicherungen entstehen lokal unter System\Pakete bzw.
+System\Backups. Niemals eigene Backups oder Kontodaten weitergeben.
+
+DOWNLOADS UND WINDOWS-SICHERHEIT
+Die originalen Installationspakete werden von den jeweiligen Entwicklern
+bezogen und gegen feste SHA-256-Prüfsummen kontrolliert. Diese ZIP enthält
+nur den eigenen Manager, seine Skripte und den Quelltext der EXE.
+Die eigene EXE und Skripte sind nicht digital signiert. Nur wenn du Herkunft
+und Inhalt geprüft hast, die ZIP über Rechtsklick -> Eigenschaften ->
+Sicherheit -> Zulassen freigeben, dann neu entpacken. Windows-Sicherheit
+oder Ausführungsrichtlinien nicht global deaktivieren.
+Wenn der Hersteller Atmospheres-Downloads blockiert, lade die offizielle
+EDHM-Experimental-ZIP selbst herunter und speichere sie unter System:
+ED-Atmospheres-EDHM-2026.12.23.2-Windows-x64.zip
+Der Helfer prüft und entpackt das Paket.
+Originalquellen:
+https://edatmospheres.com/#downloads
+https://github.com/BlueMystical/EDHM_UI/releases/tag/v3.0.76
+https://github.com/psychicEgg/EDHM/tree/main/Odyssey
+https://github.com/characterecho-sean/ed-unofficial-patch/releases/tag/v0.25.2
+
+NEU IN VERSION 2.2 / 2.3
+DE/EN-Auswahl oben rechts. Oberfläche und die wichtigsten Status- und
+Bestätigungsmeldungen sind auf Deutsch und Englisch verfügbar. Technische
+Detailmeldungen und Original-Installationsdialoge können anderssprachig sein.
+JA/NEIN oder YES/NO werden im Antwortfeld verstanden.
+Zusatztools (optional, anfangs nicht angewählt):
+- EDCoPilot 1.11.797: sprechender Bordassistent. Offizieller MSI-Installer.
+  Der Anbieter meldet Commander-Name/Client-Version beim Start und Nutzungs-
+  statistik beim Beenden. Nur bei Zustimmung installieren/aktivieren.
+- SrvSurvey 2.0.95.77: Erkundungs-/Exobiologie-Overlay, portable Installation.
+- EDDiscovery 20.1.1: Fluglogbuch und 3D-Galaxiekarte, portable Installation.
+AN/AUS bei Zusatztools bedeutet Autostart über den Manager, keine Änderung
+der Elite-Grafikdateien und kein zwangsweises Beenden laufender Programme.
+Vorhandene externe Installationen werden möglichst erkannt. Unbekannte
+Installationspfade werden nicht überschrieben; ggf. Original-Updater benutzen.
+Die zusätzlichen Programme werden nur bei Auswahl von ihren Original-
+Entwicklern geladen und anhand festgelegter SHA-256-Prüfsummen kontrolliert.
+SrvSurvey und EDDiscovery wurden mit Originalarchiven isoliert installiert,
+für Autostart markiert/deaktiviert und in Sicherungen verschoben. EDCoPilot
+MSI und der echte Ingame-Start sind noch nicht praktisch geprüft.
+ReShade wird bewusst NICHT mit installiert: Der Atmospheres-Entwickler warnt
+vor der Kombination mit anderen Direct3D-Grafikmods. Keine Blind-Installation.
+Webseite: https://elite-all-in-one-mod-manager.iwuffwuffi.chatgpt.site
+KI-unterstützt entwickelt. Original-Modrechte verbleiben bei den Urhebern.
+
+ENGLISH QUICK START / GUIDE
+1. Extract the entire ZIP into a writable folder and run START.exe.
+2. Select EN at the upper right for the English interface.
+3. Check installed components, select only what you want to install or change.
+4. Install/update downloads missing supported components from original
+   developers and verifies SHA-256 checksums. Existing valid installations
+   are not automatically removed. Reinstall is a separate explicit action.
+5. Enable/Disable saves and applies the selected graphics-mod configuration.
+   Atmospheres requires EDHM; disabling EDHM also disables Atmospheres.
+   Answer YES (or JA) in the reply field; NO or NEIN cancels.
+6. Before switching, close Elite and related launchers. Disabled graphics
+   mods remain installed. ED-UP off disables its graphics and VR hooks,
+   but existing upscaling libraries remain. Not a full vanilla restoration.
+7. For EDCopilot, SrvSurvey and EDDiscovery, Enable/Disable sets auto-launch
+   when you start Elite from the manager. It does not kill running apps.
+   EDCoPilot requires consent to the vendor's usage reporting.
+8. Enable all installed graphics mods before repair/reinstall/uninstall
+   so the official installers receive the expected file chain.
+9. Uninstall is explicit; selected portable companion folders are moved
+   into a backup, registered MSI apps use Windows uninstall. Personal
+   settings/themes are retained where possible. If an unknown external
+   installation cannot be verified, use its original uninstaller.
+10. Launch Elite via the manager. The original Frontier login may be needed.
+    Never enter passwords in the manager's general reply field.
+Backups: System\Backups and %LOCALAPPDATA%\EliteAllInOne\Profiles.
+Do not distribute your own downloaded packages, backups or personal data.
+Six valid graphics combinations tested using original file copies.
+SrvSurvey and EDDiscovery packages installed/toggled/removed in an isolated
+test folder. EDCoPilot's MSI and full game rendering/uninstall remain
+experimental and not fully practically tested. ReShade is not supported
+alongside Atmospheres. Some detailed diagnostics are still in German.
+Disclaimer: use at your own risk; no warranty for error-free operation or
+compatibility. Liability excluded only to the extent permitted by law.
+Mandatory statutory liability remains unaffected. No affiliation with
+Frontier Developments or the original mod developers. Original rights
+remain with their respective holders. Developed with AI assistance.
+
+HAFTUNG UND HINWEISE
+Die Nutzung erfolgt grundsätzlich auf eigenes Risiko. Das Programm ist
+ein experimentelles Hilfswerkzeug ohne Garantie für Fehlerfreiheit oder
+Kompatibilität mit allen Spielversionen, Geräten, Treibern oder Mods.
+Für Schäden, Ausfälle, Datenverlust oder sonstige Folgen der Nutzung
+wird, soweit gesetzlich zulässig, keine Haftung übernommen. Zwingende
+gesetzliche Haftung bleibt unberührt. Es besteht keine Verbindung zu
+Frontier Developments oder zu den Entwicklern der Originalmods.
+Vor Änderungen wichtige Daten und Einstellungen selbst sichern.
+Alle Rechte an den Originalmods verbleiben bei ihren Entwicklern.
+
+TESTSTAND
+Die Kombination wurde auf einem Steam-PC frisch installiert und die
+Dateikette sowie der Start bis zum Frontier-Login geprüft. Fehlende und
+abweichende EDHM-DLLs sowie Flat-DLL-Korrekturen wurden isoliert getestet.
+Der Manager und die verschiedenen Auswahlen wurden auf dem bereits
+installierten System ohne Änderungen geprüft. Andere PC-Konfigurationen,
+vollständige Ingame-Funktion und die neue Neuinstallationsoption wurden
+noch nicht in allen Varianten praktisch durchgetestet.

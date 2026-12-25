@@ -1,0 +1,8 @@
+dist/
+System/Pakete/
+System/Backups/
+*.part
+*.pfx
+*.p12
+*.key
+*.log

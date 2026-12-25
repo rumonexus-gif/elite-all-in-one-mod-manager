@@ -1,0 +1,46 @@
+# Elite All-in-One Mod Manager
+
+Unofficial experimental Windows companion manager for **Elite Dangerous: Odyssey**. Developed with AI assistance.
+
+**[Download and documentation (DE / EN)](https://elite-all-in-one-mod-manager.iwuffwuffi.chatgpt.site/)**
+
+## Features
+
+- Detect the local Odyssey installation, check versions, download original releases and verify pinned SHA-256 digests.
+- Install, repair, enable and disable the supported graphics mod combinations without automatically uninstalling unselected components.
+- Separate explicit uninstall operation with backups and confirmation.
+- Optional companion applications and auto-launch settings.
+- German/English graphical interface, scrollable cards and action log.
+
+### Supported experimental profile
+
+| Project | Pinned version | Original source |
+|---|---|---|
+| EDHM / EDHM UI V3 | 23.00 / 3.0.76 | [EDHM](https://github.com/psychicEgg/EDHM), [EDHM UI](https://github.com/BlueMystical/EDHM_UI) |
+| ED Unofficial Patch | 0.25.2 | [ED-UP](https://github.com/characterecho-sean/ed-unofficial-patch) |
+| ED Atmospheres EDHM | 2026.12.23.2 experimental | [ED Atmospheres](https://edatmospheres.com/) |
+| EDCoPilot | 1.11.797 | [EDCoPilot](https://www.razzafrag.com/) |
+| SrvSurvey | 2.0.95.77 | [SrvSurvey](https://github.com/njthomson/SrvSurvey) |
+| EDDiscovery | 20.1.1 | [EDDiscovery](https://github.com/EDDiscovery/EDDiscovery) |
+
+Six valid graphics activation combinations were tested on copies of original files. SrvSurvey and EDDiscovery package installation, auto-launch selection and removal were tested in an isolated folder. EDCoPilot MSI and comprehensive in-game rendering and graphics-mod uninstall testing remain outstanding. ReShade is not supported alongside Atmospheres. Some detailed script diagnostics are still in German.
+
+## Quick start
+
+Extract the complete ZIP, open START.exe and select your language. Check the existing installation before making changes. Close Elite and associated launchers before switching graphics components. Select the components, choose an action and confirm with YES/NO or JA/NEIN when prompted. Read the included `LIES-MICH.txt` for the detailed bilingual guide.
+
+The current publicly distributed binary is unsigned. Windows may show a security warning. Only run software whose source you have reviewed and verified; do not disable Windows security features. A publicly trusted code-signing process is being evaluated, but is not yet available.
+
+## Build from source
+
+On Windows with .NET Framework 4.x and Windows PowerShell, run `powershell -NoProfile -File .\build.ps1`. The output is placed in `dist/Elite-All-in-One-Portable`. The build compiles the manager's own C# file and copies the manager's own scripts and documentation. No third-party mod packages are downloaded or included during the build.
+
+## License, privacy and limitations
+
+MIT applies **only to this repository's own manager code and documentation**. It does not grant any rights to the original mods, executables, DLLs, shaders, game assets or other third-party software. Each developer retains their rights; their original terms apply. Original mod packages are downloaded separately from the developer sources in response to user-selected actions. No endorsement by Frontier Developments or original developers is implied. Permission for wider third-party listings is being clarified.
+
+The manager checks release sources and downloads selected packages when requested. Backups and configuration are stored on the user's own computer. Optional third-party apps may have their own network and privacy behavior; EDCoPilot reports usage data as described by its developer and requires explicit acceptance before installation. No guarantee of compatibility, reliability or complete removal is provided. Mandatory statutory liability remains unaffected. Back up your game and settings before testing.
+
+## Deutsch
+
+Inoffizieller experimenteller Windows-Mod-Manager für Elite Dangerous Odyssey, mit KI-Unterstützung entwickelt. Die Oberfläche lässt sich zwischen Deutsch und Englisch umstellen. Die [Website](https://elite-all-in-one-mod-manager.iwuffwuffi.chatgpt.site/) enthält Downloads und eine Anleitung. Die MIT-Lizenz gilt ausschließlich für den eigenen Manager, nicht für Originalmods. Die Originalpakete werden nicht mitgeliefert.

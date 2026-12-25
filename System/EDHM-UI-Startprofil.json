@@ -1,0 +1,116 @@
+{
+  "Version_HORIZ": "v1.52.b",
+  "Version_ODYSS": "v23.00",
+  "ActiveInstance": "Steam (Odyssey (Live))",
+  "GameInstances": [
+    {
+      "instance": "Steam",
+      "games": [
+        {
+          "instance": "Steam (Odyssey (Live))",
+          "name": "Odyssey (Live)",
+          "key": "ED_Odissey",
+          "path": ""
+        },
+        {
+          "instance": "Steam (Horizons (Live))",
+          "name": "Horizons (Live)",
+          "key": "ED_Odissey",
+          "path": ""
+        },
+        {
+          "instance": "Steam (Horizons (Legacy))",
+          "name": "Horizons (Legacy)",
+          "key": "ED_Horizons",
+          "path": ""
+        },
+        {
+          "instance": "Steam (Odyssey (Live))",
+          "name": "Odyssey (ALT Account)",
+          "key": "ED_Odissey",
+          "path": ""
+        }
+      ]
+    },
+    {
+      "instance": "Epic Games",
+      "games": [
+        {
+          "instance": "Epic Games (Odyssey (Live))",
+          "name": "Odyssey (Live)",
+          "key": "ED_Odissey",
+          "path": ""
+        },
+        {
+          "instance": "Epic Games (Horizons (Live))",
+          "name": "Horizons (Live)",
+          "key": "ED_Odissey",
+          "path": ""
+        },
+        {
+          "instance": "Epic Games (Horizons (Legacy))",
+          "name": "Horizons (Legacy)",
+          "key": "ED_Horizons",
+          "path": ""
+        },
+        {
+          "instance": "Epic Games (ALT Account)",
+          "name": "Odyssey (ALT Account)",
+          "key": "ED_Odissey",
+          "path": ""
+        }
+      ]
+    },
+    {
+      "instance": "Frontier",
+      "games": [
+        {
+          "instance": "Frontier (Odyssey (Live))",
+          "name": "Odyssey (Live)",
+          "key": "ED_Odissey",
+          "path": ""
+        },
+        {
+          "instance": "Frontier (Horizons (Live))",
+          "name": "Horizons (Live)",
+          "key": "ED_Odissey",
+          "path": ""
+        },
+        {
+          "instance": "Frontier (Horizons (Legacy))",
+          "name": "Horizons (Legacy)",
+          "key": "ED_Horizons",
+          "path": ""
+        },
+        {
+          "instance": "Frontier (ALT Account)",
+          "name": "Odyssey (ALT Account)",
+          "key": "ED_Odissey",
+          "path": ""
+        }
+      ]
+    }
+  ],
+  "PlayerJournal": "%USERPROFILE%\\Saved Games\\Frontier Developments\\Elite Dangerous",
+  "UserDataFolder": "",
+  "LastFolderUsed": "",
+  "HUD_Cover": "HUD_Type8",
+  "SavesToRemember": 10,
+  "CustomIcon": "",
+  "HideToTray": false,
+  "StartMinimizedToTray": false,
+  "CheckForUpdates": true,
+  "WatchMe": true,
+  "FirstRun": false,
+  "FavToogle": false,
+  "CreateShortcutOnDesktop": false,
+  "GpuUseWebGL": true,
+  "GpuCanvas2D": true,
+  "GpuComposite": true,
+  "GpuVideoDecode": true,
+  "GpuSmoothScrolling": true,
+  "GpuRenderer": "Vulkan",
+  "GpuAcceleration": true,
+  "UiScaleFactor": 0,
+  "FontSize": "14px"
+}
