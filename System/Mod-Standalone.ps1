@@ -1,6 +1,6 @@
 # Standalone uses its original, independently verified payload, not the EDHM build.
 # Keep the entire overlay reversible and do not write into junctions or unknown wrappers.
-$standaloneDir=Join-Path $profilePath 'Atmospheres-Standalone-2026.12.23.1'
+$standaloneDir=Join-Path $profilePath 'AT-S1'
 $standaloneState=Join-Path $profilePath 'standalone-active.json'
 $standalonePending=Join-Path $profilePath 'standalone-pending.json'
 $standaloneManifestHash='9C13D2DE6103C2C2D2A9C617FF68F899160C099CB35642ED622A0ABD7CF90426'
@@ -53,7 +53,7 @@ function Ensure-StandalonePackage {
   }
   $zip=Get-Package 'ED-Atmospheres-Standalone-2026.12.23.1.zip' 'https://edatmospheres.com/api/download?version=2026.12.23.1' 'E617F1202201EC535942CEACD60AB91BB738010CEB10088669B5F683512B1D1D'
   New-Item -ItemType Directory -Path $profilePath -Force|Out-Null
-  $temp=Join-Path $profilePath ('Standalone-download-'+[guid]::NewGuid().ToString('N'))
+  $temp=Join-Path $profilePath ('S-'+[guid]::NewGuid().ToString('N').Substring(0,12))
   New-Item -ItemType Directory -Path $temp|Out-Null
   Add-Type -AssemblyName System.IO.Compression.FileSystem
   $outer=[IO.Compression.ZipFile]::OpenRead($zip)
@@ -87,6 +87,7 @@ function Ensure-StandalonePackage {
   if(Test-Path -LiteralPath $standaloneDir){throw "Unbekannte Standalone-Dateien im Profil: $standaloneDir"}
   Move-Item -LiteralPath $stage -Destination $standaloneDir
   foreach($r in Get-StandaloneEntries){if((Hash (Join-Path $standaloneDir $r.Relative)) -ne $r.Hash){throw "Standalone-Datei stimmt nicht: $($r.Relative)"}}
+  Remove-Item -LiteralPath $temp -Recurse -Force
   Write-Host 'Originales Standalone-Paket 2026.12.23.1 geprueft. EDHM wird nicht benoetigt.' -ForegroundColor Green
 }
 function Assert-StandaloneSafePath([string]$path,[string]$base){
