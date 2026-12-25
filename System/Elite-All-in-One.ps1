@@ -127,7 +127,7 @@ function Get-LiveStatus{
   [pscustomobject]@{EDHM_UI=$uiVer;UI_Path=$pathOK;EDUP=$edupOK;Launcher=((Hash $launcherPath) -eq $launcherHash -and (Test-Path -LiteralPath 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\ED-UP'));EDHM=$edhmOK;Atmospheres=$atmosOK;Chain=$linked}
 }
 function Show-Status{
-  $s=Get-Status
+  $s=Get-ManagerStatus
   foreach($n in 'EDHM_UI','UI_Path','EDUP','Launcher','EDHM','Atmospheres','Chain','Active_EDHM','Active_EDUP','Active_Atmospheres'){
     $value=$s.$n
     if($value -is [bool]){if($value){Write-Host ("{0,-18} Vorhanden / OK" -f $n) -ForegroundColor Green}else{Write-Host ("{0,-18} Fehlt / pruefen" -f $n) -ForegroundColor Yellow}}
@@ -138,6 +138,8 @@ function Show-Status{
 }
 function Is-Complete($s){return ($s.EDHM_UI -eq '3.0.76' -and $s.UI_Path -and $s.EDUP -and $s.Launcher -and $s.EDHM -and $s.Atmospheres -and $s.Chain)}
 function Start-CompatibleGame {
+  if(Get-StandaloneState){Start-StandaloneGame;return}
+  if(Test-ExternalStandalone){throw 'Externe Standalone-Ausgabe erkannt. Bitte ueber den originalen ED Atmospheres Launcher starten.'}
   $st=Get-Status
   $profile=Read-Profile
   if(!$st.Active_Atmospheres){
@@ -305,7 +307,7 @@ function Check-Updates {
   try{
     $r=Invoke-WebRequest -UseBasicParsing -Uri 'https://edatmospheres.com/' -TimeoutSec 20
     $versions=@([regex]::Matches($r.Content,'202\d\.\d{2}\.\d{2}\.\d+')|ForEach-Object Value|Sort-Object -Unique)
-    Write-Host "Atmospheres Website: $($versions -join ', '); geprueft ist 2026.12.23.2."
+    Write-Host "Atmospheres Website: $($versions -join ', '); Profile: Standalone 2026.12.23.1 / EDHM 2026.12.23.2."
   }catch{Write-Host 'Atmospheres-Website derzeit nicht automatisch abrufbar.' -ForegroundColor Yellow}
   Write-Host 'Installieren/Aktualisieren nutzt nur die geprueften Versionen; neuere Releases werden nicht blind eingespielt.'
 }
@@ -394,7 +396,8 @@ function Install-SelectedGraphics([string]$Mode,[string[]]$selected){
     $atmosMode=if($force -and $status.Atmospheres){'Reinstall'}else{'Install'}
     & (Join-Path $PSScriptRoot 'Atmospheres-Helfer.ps1') -Mode $atmosMode -GamePath $root -Store $storeName -Standalone:(!$status.EDUP)
   }
-  $status=Show-Status
+  $null=Show-Status
+  $status=Get-Status
   if(!(Is-SelectedComplete $status)){throw 'Nicht alle ausgewaehlten Komponenten sind bestaetigt.'}
   Write-Host 'Auswahl installiert und geprueft. Abgewaehlte Mods wurden nicht deinstalliert.' -ForegroundColor Green
 }
@@ -402,6 +405,7 @@ function Install-SelectedGraphics([string]$Mode,[string[]]$selected){
 . (Join-Path $PSScriptRoot 'Mod-Uninstall.ps1')
 . (Join-Path $PSScriptRoot 'Companion-Tools.ps1')
 . (Join-Path $PSScriptRoot 'Mod-Apply.ps1')
+. (Join-Path $PSScriptRoot 'Mod-Standalone.ps1')
 try{
   if(!(Test-Path -LiteralPath (Join-Path $root 'EliteDangerous64.exe'))){throw 'Odyssey-Spielordner nicht gefunden.'}
   $selected=@($Components -split ','|ForEach-Object {$_.Trim()}|Where-Object {$_ -and $_ -ne 'NONE'})
@@ -415,13 +419,24 @@ try{
     $null=Show-Status
     Check-Updates
     Invoke-CompanionAction 'Updates' @($companionCatalog.Keys)
-    Invoke-DesiredProfile $selected $extras
+    Invoke-ManagerProfile $selected $extras
     return
   }
-  if($Mode -eq 'Uninstall'){Invoke-SelectedUninstall $selected $extras;return}
+  if($Mode -eq 'Uninstall'){Invoke-ManagerUninstall $selected $extras;return}
   if($Mode -eq 'Menu'){throw 'Bitte das grafische Programm START.exe verwenden.'}
   if($Mode -eq 'Updates'){Check-Updates;Invoke-CompanionAction 'Updates' @($companionCatalog.Keys);return}
   if($Mode -eq 'Play'){Start-CompatibleGame;Start-Companions;return}
+  if($Mode -eq 'Check'){$null=Show-Status;return}
+  if($Mode -eq 'Reinstall' -and 'Atmospheres' -in $selected -and 'EDHM' -notin $selected){
+    $standaloneActive=Get-StandaloneState
+    if(!$standaloneActive){throw 'Bitte Standalone zuerst ueber Auswahl anwenden aktivieren; danach kann die aktive Ausgabe gezielt repariert werden.'}
+    if('EDUP' -in $selected){throw 'Standalone und ED-UP bitte einzeln neu installieren, damit die Profile erhalten bleiben.'}
+    Require-Closed;Ensure-StandalonePackage;Disable-Standalone;Enable-Standalone ([bool]$standaloneActive.WithUP)
+    foreach($n in $extras){Install-Companion $n $true}
+    $null=Show-Status;return
+  }
+  if(Get-StandaloneState){throw 'Bitte zunaechst das Standalone-Profil ueber Auswahl anwenden wechseln.'}
+  if($Mode -eq 'Install' -and 'Atmospheres' -in $selected -and 'EDHM' -notin $selected){Invoke-ManagerProfile $selected $extras;return}
   if($extras.Count -and $Mode -in @('Enable','Disable','Uninstall','Install','Reinstall','Prepare')){Invoke-CompanionAction $Mode $extras;if(!$selected.Count){$null=Show-Status;return}}
   if($Mode -in @('Enable','Disable')){if(!$selected.Count){throw 'Bitte mindestens einen Mod auswaehlen.'};Set-ModActivation ($Mode -eq 'Enable') $selected;$null=Show-Status;return}
   if($Mode -eq 'Uninstall'){Remove-SelectedMods $selected;$null=Show-Status;return}

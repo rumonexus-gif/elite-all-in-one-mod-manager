@@ -1,5 +1,5 @@
 # Apply a desired profile in one action. Unchecked components are never uninstalled.
-function Invoke-DesiredProfile([string[]]$graphics,[string[]]$extras){
+function Invoke-DesiredProfile([string[]]$graphics,[string[]]$extras,[switch]$alreadyConfirmed){
   if($graphics -contains 'Atmospheres' -and $graphics -notcontains 'EDHM'){$graphics=@($graphics)+@('EDHM')}
   $allGraphics=@('EDHM','EDUP','Atmospheres')
   $allExtras=@($companionCatalog.Keys)
@@ -8,7 +8,7 @@ function Invoke-DesiredProfile([string[]]$graphics,[string[]]$extras){
   $before=@($allGraphics|Where-Object {$prior.$_})
   $flags=Get-CompanionFlags
   $plan=@($allGraphics+$allExtras|ForEach-Object {"$_ : "+$(if($_ -in $graphics -or $_ -in $extras){'AN / Install / Update'}else{'AUS'})})
-  if(!(Confirm-Manager ('Auswahl anwenden? '+($plan -join ' | ')+'; nicht ausgewaehlte Mods bleiben installiert.'))){Write-Host 'Abgebrochen. Keine Aenderung.';return}
+  if(!$alreadyConfirmed -and !(Confirm-Manager ('Auswahl anwenden? '+($plan -join ' | ')+'; nicht ausgewaehlte Mods bleiben installiert.'))){Write-Host 'Abgebrochen. Keine Aenderung.';return}
   $script:CopilotConsent=$false
   if('EDCoPilot' -in $extras -and (!$flags['EDCoPilot'] -or !(Get-Companion 'EDCoPilot'))){
     if(!(Confirm-Manager 'EDCoPilot Nutzungsdaten (Commander-Name, Clientversion und Nutzungsstatistik) akzeptieren?')){Write-Host 'Abgebrochen. Keine Aenderung.';return}
@@ -58,13 +58,13 @@ function Invoke-DesiredProfile([string[]]$graphics,[string[]]$extras){
 }
 
 # Uninstall is a separate, explicitly confirmed action on checked components only.
-function Invoke-SelectedUninstall([string[]]$graphics,[string[]]$extras){
+function Invoke-SelectedUninstall([string[]]$graphics,[string[]]$extras,[switch]$alreadyConfirmed){
   if(!$graphics.Count -and !$extras.Count){throw 'Bitte mindestens einen Mod auswaehlen.'}
   $st=Get-Status
   if('EDHM' -in $graphics -and $st.Atmospheres -and 'Atmospheres' -notin $graphics){
     throw 'Atmospheres braucht EDHM. Bitte Atmospheres zur Deinstallation ebenfalls ausdruecklich auswaehlen.'
   }
-  if(!(Confirm-Manager ('Wirklich deinstallieren? '+(@($graphics)+@($extras) -join ', ')+'. Andere Mods bleiben installiert.'))){Write-Host 'Abgebrochen. Keine Aenderung.';return}
+  if(!$alreadyConfirmed -and !(Confirm-Manager ('Wirklich deinstallieren? '+(@($graphics)+@($extras) -join ', ')+'. Andere Mods bleiben installiert.'))){Write-Host 'Abgebrochen. Keine Aenderung.';return}
   $allGraphics=@('EDHM','EDUP','Atmospheres')
   $prior=Get-Activation
   $before=@($allGraphics|Where-Object {$prior.$_})

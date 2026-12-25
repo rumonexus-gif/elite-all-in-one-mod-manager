@@ -1,5 +1,5 @@
 ﻿ELITE DANGEROUS - ALL-IN-ONE MOD MANAGER
-Version 2.6.2 | 25.12.2026
+Version 2.7.0 | 25.12.2026
 Experimenteller, inoffizieller Windows-Kompatibilitätshelfer
 
 KURZSTART
@@ -14,7 +14,8 @@ Bestaetige mit Ja/Nein per Mausklick. Deinstallieren bleibt separat.
 2. START.exe öffnen. Den Ordner System bitte nicht verschieben.
 3. Links die gewünschten Mods mit Haken auswählen:
    EDHM + EDHM UI V3, ED Unofficial Patch (ED-UP), ED Atmospheres.
-   Atmospheres benötigt EDHM 23.00; die Abhängigkeit wird automatisch berücksichtigt.
+   Atmospheres wählt die Standalone-Ausgabe ohne EDHM oder die EDHM-Ausgabe
+   für gemeinsam aktiviertes EDHM. Beide Originalpakete werden geprüft.
    ED-UP ist optional. Abgewählte, bereits installierte Mods bleiben erhalten.
 4. Beim Start erkennt der Manager Installationen und den Spielpfad automatisch.
    Falls nötig "Spielordner wählen" anklicken.
@@ -37,12 +38,15 @@ Bestaetige mit Ja/Nein per Mausklick. Deinstallieren bleibt separat.
 MODS AN / AUS / DEINSTALLIEREN
 - Haken bestimmen die Auswahl. "Auswahl anwenden / aktualisieren" richtet
   angehakte Mods ein und aktiviert sie; nicht angehakte werden deaktiviert.
-  Atmospheres benötigt EDHM, daher wird EDHM bei Auswahl mit aktiviert.
+  Atmospheres ohne EDHM nutzt Standalone; mit EDHM die Kompatibilitätsausgabe.
+  Der Manager sichert und wechselt die Grafik-Konfigurationen. Die Kombination
+  Standalone + ED-UP ist experimentell und nicht im Spiel bestätigt.
 - Der Manager zeigt zuerst den neuen Zustand und öffnet einen Ja/Nein-Dialog.
   Kein Haken bedeutet keine Deinstallation; auch alle AUS sind möglich.
 - "Deinstallieren" entfernt ausschließlich angehakte Mods nach Bestätigung.
-  Ist Atmospheres installiert, muss es zur Entfernung von EDHM ebenfalls
-  ausdrücklich ausgewählt sein.
+  Wird EDHM entfernt und Atmospheres behalten, wechselt Atmospheres nach
+  Bestätigung zur Standalone-Ausgabe. Die vorherige EDHM-Ausgabe wird mit dem
+  Original-Setup wiederhergestellt; Einstellungen bleiben gesichert.
 - Installiert / AN bzw. Installiert / AUS wird separat angezeigt.
 - Elite und alle beteiligten Launcher müssen vor Änderungen geschlossen sein.
 - Die Mod-DLLs und Einstellungen werden lokal gesichert. ED-UP AUS schaltet
@@ -154,7 +158,8 @@ Reinstall and uninstall remain separate. Companion ON/OFF controls auto-launch.
    developers and verifies SHA-256 checksums. Existing valid installations
    are not automatically removed. Reinstall is a separate explicit action.
 5. Apply selection / update saves the complete desired profile.
-   Atmospheres requires EDHM and enables it if selected. Click Yes or No.
+   Atmospheres selects standalone without EDHM; with EDHM it uses the EDHM
+   edition. Click Yes or No. Standalone + ED-UP remains experimental.
    Unchecked components stay installed but disabled.
 6. Before switching, close Elite and related launchers. Disabled graphics
    mods remain installed. ED-UP off disables its graphics and VR hooks,
@@ -166,7 +171,8 @@ Reinstall and uninstall remain separate. Companion ON/OFF controls auto-launch.
    needed for original installers. For separate Reinstall, enable all installed
    graphics mods first.
 9. Uninstall applies only to checked components, after a click confirmation.
-   If Atmospheres is installed, select it expressly before removing EDHM.
+   When removing EDHM while retaining Atmospheres, confirm migration to the
+   standalone edition. Existing settings are backed up.
    Selected portable companion folders are moved
    into a backup, registered MSI apps use Windows uninstall. Personal
    settings/themes are retained where possible. If an unknown external

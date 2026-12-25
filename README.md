@@ -22,12 +22,13 @@ Unofficial experimental Windows companion manager for **Elite Dangerous: Odyssey
 |---|---|---|
 | EDHM / EDHM UI V3 | 23.00 / 3.0.76 | [EDHM](https://github.com/psychicEgg/EDHM), [EDHM UI](https://github.com/BlueMystical/EDHM_UI) |
 | ED Unofficial Patch | 0.25.2 | [ED-UP](https://github.com/characterecho-sean/ed-unofficial-patch) |
+| ED Atmospheres standalone | 2026.12.23.1 beta | [ED Atmospheres](https://edatmospheres.com/) |
 | ED Atmospheres EDHM | 2026.12.23.2 experimental | [ED Atmospheres](https://edatmospheres.com/) |
 | EDCoPilot | 1.11.797 | [EDCoPilot](https://www.razzafrag.com/) |
 | SrvSurvey | 2.0.95.77 | [SrvSurvey](https://github.com/njthomson/SrvSurvey) |
 | EDDiscovery | 20.1.1 | [EDDiscovery](https://github.com/EDDiscovery/EDDiscovery) |
 
-Six valid graphics activation combinations were tested on copies of original files. SrvSurvey and EDDiscovery package installation, auto-launch selection and removal were tested in an isolated folder. EDCoPilot MSI and comprehensive in-game rendering and graphics-mod uninstall testing remain outstanding. ReShade is not supported alongside Atmospheres. Some detailed script diagnostics are still in German.
+The manager selects the standalone Atmospheres edition without EDHM, or the EDHM edition when both are selected. Standalone + ED-UP is experimental; rendering still needs a game test. The six prior combined-profile activation combinations were tested on copies of original files. SrvSurvey and EDDiscovery package installation, auto-launch selection and removal were tested in an isolated folder. EDCoPilot MSI and comprehensive in-game rendering and graphics-mod uninstall testing remain outstanding. ReShade is not supported alongside Atmospheres. Some detailed script diagnostics are still in German.
 
 ## Quick start
 

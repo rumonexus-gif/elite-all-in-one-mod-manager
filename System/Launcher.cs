@@ -11,8 +11,8 @@ using System.Text.RegularExpressions;
 using System.Reflection;
 [assembly: AssemblyTitle("Elite All-in-One Mod Manager")]
 [assembly: AssemblyDescription("Unabhaengiger Installations- und Kompatibilitaetshelfer fuer Elite Dangerous Odyssey")]
-[assembly: AssemblyVersion("2.6.2.0")]
-[assembly: AssemblyFileVersion("2.6.2.0")]
+[assembly: AssemblyVersion("2.7.0.0")]
+[assembly: AssemblyFileVersion("2.7.0.0")]
 namespace EliteAllInOne {
   static class Program {
     [STAThread] static void Main(string[] args) {
@@ -29,7 +29,7 @@ namespace EliteAllInOne {
     readonly Dictionary<string,string> translations=new Dictionary<string,string>{{"Spielordner wählen","Choose game folder"},
 {"Spielordner wird automatisch gesucht ...","Finding the game folder automatically ..."},
 {"MODS AUSWÄHLEN","SELECT MODS / TOOLS"},
-{"Atmospheres benötigt EDHM. ED-UP ist optional.","Atmospheres requires EDHM. ED-UP is optional."},
+{"Atmospheres: Standalone ohne EDHM, sonst EDHM-Ausgabe.","Atmospheres: standalone without EDHM, otherwise EDHM edition."},
 {"MOD-STATUS / AKTIONS-PROTOKOLL","MOD STATUS / ACTION LOG"},
 {"Antworten","Reply"},
 {"Antwortfeld nur für Ordner- oder Nummernauswahl. Bestätigungen per Klick.","Reply field for folder or numbered selection only. Confirm by clicking."},
@@ -52,8 +52,10 @@ namespace EliteAllInOne {
 {"Eine Aktion läuft noch. Bitte zuerst abschließen oder den dazugehörigen Original-Setup-Dialog beenden.","An operation is still running. Finish it or close its original setup dialog first."},
 {"Vorgang läuft","Operation running"},
 {"Vorgang läuft …","Working …"},
+{"Atmospheres: EDHM-Ausgabe für gemeinsames HUD und Wetter.","Atmospheres: EDHM edition for HUD and weather."},
+{"Atmospheres: Standalone, EDHM bleibt AUS. ED-UP-Kombination experimentell.","Atmospheres: standalone, EDHM stays OFF. ED-UP combination experimental."},
 {"Wird geprüft …","Checking …"},
-{"Haken = AN / für Aktionen gewählt. Ohne Haken = AUS beim Anwenden. Atmospheres braucht EDHM.","Checked = ON / selected for actions. Unchecked = OFF on Apply. Atmospheres requires EDHM."},
+{"Haken = AN / ausgewählt. Ohne Haken = AUS. Atmospheres wählt die passende Ausgabe.","Checked = ON / selected. Unchecked = OFF. Atmospheres selects the appropriate edition."},
 {"Odyssey-Ordner mit EliteDangerous64.exe auswählen","Choose the Odyssey folder containing EliteDangerous64.exe"},
 {"Bitte mindestens einen Mod auswählen.","Select at least one mod or tool."},
 {"Systemdateien fehlen. Bitte die gesamte ZIP entpacken.","System files are missing. Extract the entire ZIP."},
@@ -69,7 +71,7 @@ namespace EliteAllInOne {
 {"Fehlt / prüfen","Missing / check"},
 {"Passt die Farben des Cockpits, HUDs und einzelner Anzeigen an. Die UI verwaltet Themes und Einstellungen.","Customize cockpit and HUD colors and individual displays. The UI manages themes and settings."},
 {"Grafik- und VR-Korrekturen, Upscaling (DLSS, FSR, XeSS) und eigener optionaler Launcher.","Graphics and VR fixes, upscaling (DLSS, FSR, XeSS), and an optional launcher."},
-{"Volumetrische Wolken, atmosphärischer Dunst und simuliertes Wetter. Benötigt EDHM.","Volumetric clouds, atmospheric haze and simulated weather. Requires EDHM."},
+{"Wolken, Dunst und Wetter. Ohne EDHM: Standalone; mit EDHM: Kompatibilitätsausgabe.","Clouds, haze and weather. Without EDHM: standalone; with EDHM: compatible edition."},
 {"Optionaler sprechender Bordassistent. Kann Nutzungsdaten an den Entwickler senden.","Optional talking ship assistant. May send usage data to its developer."},
 {"Kontextbezogene Overlays für Erkundung, Exobiologie und Kolonisation.","Contextual overlays for exploration, exobiology and colonization."},
 {"Logbuch, Reiseverlauf und 3D-Galaxiekarte. Läuft separat vom Spiel.","Captain's log, travel history and 3D galaxy map. Runs separately from the game."},
@@ -137,7 +139,7 @@ namespace EliteAllInOne {
     string root=AppDomain.CurrentDomain.BaseDirectory;
     Dictionary<string,string> flags=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
     public Manager() {
-      Text="Elite All-in-One | Mod Manager 2.6.2";
+      Text="Elite All-in-One | Mod Manager 2.7.0";
       Icon=System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);
       ClientSize=new Size(1240,805); MinimumSize=new Size(1000,720); DoubleBuffered=true; ResizeRedraw=true;
       StartPosition=FormStartPosition.CenterScreen;
@@ -160,11 +162,11 @@ namespace EliteAllInOne {
       var cards=new FlowLayoutPanel{Dock=DockStyle.Fill,AutoScroll=true,FlowDirection=FlowDirection.TopDown,WrapContents=false,BackColor=bg,Margin=new Padding(0)};left.Controls.Add(cards,0,1);
       cards.Controls.Add(Card("EDHM + EDHM UI V3","Passt die Farben des Cockpits, HUDs und einzelner Anzeigen an. Die UI verwaltet Themes und Einstellungen.","v23.00 / UI 3.0.76",out edhm,out hudState));
       cards.Controls.Add(Card("ED Unofficial Patch","Grafik- und VR-Korrekturen, Upscaling (DLSS, FSR, XeSS) und eigener optionaler Launcher.","v0.25.2",out edup,out upState));
-      cards.Controls.Add(Card("ED Atmospheres","Volumetrische Wolken, atmosphärischer Dunst und simuliertes Wetter. Benötigt EDHM.","2026.12.23.2 (Experimental)",out atmos,out atmosState));
+      cards.Controls.Add(Card("ED Atmospheres","Wolken, Dunst und Wetter. Ohne EDHM: Standalone; mit EDHM: Kompatibilitätsausgabe.","2026.12.23.1 / .2 (Beta)",out atmos,out atmosState));
       cards.Controls.Add(Card("EDCoPilot","Optionaler sprechender Bordassistent. Kann Nutzungsdaten an den Entwickler senden.","Zusatztool / 1.11.797",out copilot,out copilotState));
       cards.Controls.Add(Card("SrvSurvey","Kontextbezogene Overlays für Erkundung, Exobiologie und Kolonisation.","Zusatztool / 2.0.95.77",out survey,out surveyState));
       cards.Controls.Add(Card("EDDiscovery","Logbuch, Reiseverlauf und 3D-Galaxiekarte. Läuft separat vom Spiel.","Zusatztool / 20.1.1",out discovery,out discoveryState));
-      hintLabel=new Label{Text="Atmospheres benötigt EDHM. ED-UP ist optional.",ForeColor=dim,Font=new Font("Segoe UI",9),Dock=DockStyle.Fill,TextAlign=ContentAlignment.MiddleLeft};
+      hintLabel=new Label{Text="Atmospheres: Standalone ohne EDHM, sonst EDHM-Ausgabe.",ForeColor=dim,Font=new Font("Segoe UI",9),Dock=DockStyle.Fill,TextAlign=ContentAlignment.MiddleLeft};
       left.Controls.Add(hintLabel,0,2);middle.Controls.Add(left,0,0);
       edhm.Checked=edup.Checked=atmos.Checked=false;
       edhm.CheckedChanged+=delegate{SyncSelection();};edup.CheckedChanged+=delegate{SyncSelection();};atmos.CheckedChanged+=delegate{SyncSelection();};copilot.CheckedChanged+=delegate{SyncSelection();};survey.CheckedChanged+=delegate{SyncSelection();};discovery.CheckedChanged+=delegate{SyncSelection();};
@@ -197,8 +199,8 @@ namespace EliteAllInOne {
         for(int i=0;i<5;i++)layout.RowStyles.Add(new RowStyle(SizeType.Percent,20));
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute,49));
         layout.Controls.Add(new Label{Text=english?"YOUR MODS IN 5 STEPS":"DEINE MODS IN 5 SCHRITTEN",Font=new Font("Segoe UI",16,FontStyle.Bold),ForeColor=orange,Dock=DockStyle.Fill,TextAlign=ContentAlignment.MiddleLeft},0,0);
-        string[,] de={{"Auswählen","Haken setzen = AN. Haken entfernen = AUS. Atmospheres braucht EDHM."},{"Anwenden / aktualisieren","Prüft, installiert und aktualisiert die Auswahl. Abgewählte Mods bleiben installiert."},{"Neu installieren","Nur ausgewählte Mods neu einrichten. Einstellungen werden gesichert."},{"Elite starten","Startet die aktive Kombination. Im Frontier-Launcher anmelden."},{"Deinstallieren","Entfernt nur angehakte Mods nach Bestätigung. Zusatztools: AN/AUS steuert den Autostart."}};
-        string[,] en={{"Select","Checked = ON. Unchecked = OFF. Atmospheres requires EDHM."},{"Apply / update","Checks, installs and updates your selection. Unchecked mods remain installed."},{"Reinstall","Reinstalls selected mods only. Existing settings are backed up."},{"Launch Elite","Starts the active combination. Sign in through the Frontier launcher."},{"Uninstall","Removes only checked mods after confirmation. Companion ON/OFF controls auto-launch."}};
+        string[,] de={{"Auswählen","Haken setzen = AN. Haken entfernen = AUS. Atmospheres wählt die passende Ausgabe."},{"Anwenden / aktualisieren","Prüft, installiert und aktualisiert die Auswahl. Abgewählte Mods bleiben installiert."},{"Neu installieren","Nur ausgewählte Mods neu einrichten. Einstellungen werden gesichert."},{"Elite starten","Startet die aktive Kombination. Im Frontier-Launcher anmelden."},{"Deinstallieren","Entfernt nur angehakte Mods nach Bestätigung. Zusatztools: AN/AUS steuert den Autostart."}};
+        string[,] en={{"Select","Checked = ON. Unchecked = OFF. Atmospheres chooses the appropriate edition."},{"Apply / update","Checks, installs and updates your selection. Unchecked mods remain installed."},{"Reinstall","Reinstalls selected mods only. Existing settings are backed up."},{"Launch Elite","Starts the active combination. Sign in through the Frontier launcher."},{"Uninstall","Removes only checked mods after confirmation. Companion ON/OFF controls auto-launch."}};
         var steps=english?en:de;
         for(int i=0;i<5;i++){
           var row=new TableLayoutPanel{Dock=DockStyle.Fill,BackColor=panel,ColumnCount=2,RowCount=2,Margin=new Padding(0,0,0,7),Padding=new Padding(9,3,9,3)};
@@ -233,7 +235,7 @@ namespace EliteAllInOne {
     void SyncSelection(){
       if(syncing)return;syncing=true;
       edhm.Enabled=!busy;
-      hintLabel.Text=T("Haken = AN / für Aktionen gewählt. Ohne Haken = AUS beim Anwenden. Atmospheres braucht EDHM.");
+      hintLabel.Text=atmos.Checked?(edhm.Checked?T("Atmospheres: EDHM-Ausgabe für gemeinsames HUD und Wetter."):T("Atmospheres: Standalone, EDHM bleibt AUS. ED-UP-Kombination experimentell.")):T("Haken = AN / ausgewählt. Ohne Haken = AUS. Atmospheres wählt die passende Ausgabe.");
       if(!busy){install.Enabled=true;repair.Enabled=uninstall.Enabled=HasSelection();}syncing=false;MaybeStartupUpdate();
     }
     bool HasSelection(){return edhm.Checked||edup.Checked||atmos.Checked||copilot.Checked||survey.Checked||discovery.Checked;}
