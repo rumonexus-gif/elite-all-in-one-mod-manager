@@ -8,7 +8,13 @@ New-Item -ItemType Directory -Path $test|Out-Null
 $portable=Join-Path $test 'Elite-All-in-One-Portable'
 Copy-Item -LiteralPath $package -Destination $portable -Recurse
 $zip=Join-Path $test 'package.zip'
-Compress-Archive -LiteralPath $portable -DestinationPath $zip
+$archive=[IO.Compression.ZipFile]::Open($zip,[IO.Compression.ZipArchiveMode]::Create)
+try{
+ Get-ChildItem -LiteralPath $portable -Recurse -File | ForEach-Object {
+  $relative=$_.FullName.Substring($portable.Length+1).Replace('\','/')
+  [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive,$_.FullName,('Elite-All-in-One-Portable/'+$relative))
+ }
+}finally{$archive.Dispose()}
 $hash=(Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash
 $size=(Get-Item -LiteralPath $zip).Length
 $manifest="version=2.5.0.0`nfile=Elite-All-in-One-ModManager-v2.5.zip`ntag=v2.5.0`nsha256=$hash`nsize=$size`n"

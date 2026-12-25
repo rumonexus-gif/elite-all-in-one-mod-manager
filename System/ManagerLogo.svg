@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-label="Elite All-in-One Mod Manager">
+ <rect x="7" y="7" width="242" height="242" rx="43" fill="#121923" stroke="#394857" stroke-width="5"/>
+ <path d="M128 25 218 77 218 179 128 231 38 179 38 77Z" fill="#1b2633" stroke="#f39941" stroke-width="9" stroke-linejoin="round"/>
+ <path d="M83 69 174 69 161 88 95 88 82 110 147 110 135 129 71 129 58 150 122 150 110 169 79 169 122 193 153 175 168 175 128 201 78 173 52 128Z" fill="#f3a347"/>
+ <path d="m177 99 23 29-23 29-15-9 16-20-16-20Z" fill="#eaf3fa"/>
+ <circle cx="128" cy="25" r="5" fill="#fff1d2"/>
+</svg>

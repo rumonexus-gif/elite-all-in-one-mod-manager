@@ -143,6 +143,7 @@ namespace EliteAllInOne {
     Dictionary<string,string> flags=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
     public Manager() {
       Text="Elite All-in-One | Mod Manager 2.5";
+      Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
       ClientSize=new Size(1240,805); MinimumSize=new Size(1000,720); DoubleBuffered=true; ResizeRedraw=true;
       StartPosition=FormStartPosition.CenterScreen;
       BackColor=bg; ForeColor=text; Font=new Font("Segoe UI",10f);
@@ -150,11 +151,11 @@ namespace EliteAllInOne {
       main.RowStyles.Add(new RowStyle(SizeType.Absolute,98)); main.RowStyles.Add(new RowStyle(SizeType.Percent,100)); main.RowStyles.Add(new RowStyle(SizeType.Absolute,120)); main.RowStyles.Add(new RowStyle(SizeType.Absolute,44));
       Controls.Add(main);
       var head=new Panel{Dock=DockStyle.Fill,BackColor=bg};
-      var kicker=new Label{Text="ELITE DANGEROUS  /  ODYSSEY",Font=new Font("Segoe UI",10,FontStyle.Bold),ForeColor=orange,Location=new Point(0,0),AutoSize=true};
-      var title=new Label{Text="All-in-One Mod Manager",Font=new Font("Segoe UI",25,FontStyle.Bold),ForeColor=text,Location=new Point(-3,19),AutoSize=true};
+      var kicker=new Label{Text="ELITE DANGEROUS  /  ODYSSEY",Font=new Font("Segoe UI",10,FontStyle.Bold),ForeColor=orange,Location=new Point(61,0),AutoSize=true};
+      var title=new Label{Text="All-in-One Mod Manager",Font=new Font("Segoe UI",25,FontStyle.Bold),ForeColor=text,Location=new Point(58,19),AutoSize=true};
       pathLabel=new Label{Text="Spielordner wird automatisch gesucht ...",Font=new Font("Segoe UI",10),ForeColor=dim,Location=new Point(0,70),AutoEllipsis=true,Width=800,Height=23,Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right};
       find=Button("Spielordner wählen",false,162);find.Size=new Size(165,36);find.Location=new Point(head.Width-262,30);find.Anchor=AnchorStyles.Top|AnchorStyles.Right;find.Click+=delegate{ChooseFolder();};
-      language=new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList,Width=80,Height=32,Location=new Point(head.Width-80,34),Anchor=AnchorStyles.Top|AnchorStyles.Right,BackColor=panel,ForeColor=text};language.Items.AddRange(new object[]{"DE","EN"});language.SelectedIndex=System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName=="de"?0:1;english=language.SelectedIndex==1;head.Controls.AddRange(new Control[]{kicker,title,pathLabel,find,language}); main.Controls.Add(head,0,0);
+      language=new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList,Width=80,Height=32,Location=new Point(head.Width-80,34),Anchor=AnchorStyles.Top|AnchorStyles.Right,BackColor=panel,ForeColor=text};language.Items.AddRange(new object[]{"DE","EN"});language.SelectedIndex=System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName=="de"?0:1;english=language.SelectedIndex==1;var brand=new PictureBox{Location=new Point(0,9),Size=new Size(51,51),SizeMode=PictureBoxSizeMode.Zoom,Image=Icon.ToBitmap()};head.Controls.AddRange(new Control[]{brand,kicker,title,pathLabel,find,language}); main.Controls.Add(head,0,0);
       var middle=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=2,RowCount=1,BackColor=bg,Margin=new Padding(0,0,0,8)};
       middle.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,505));middle.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));main.Controls.Add(middle,0,1);
       var left=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=1,RowCount=3,BackColor=bg,Margin=new Padding(0,0,16,0)};
