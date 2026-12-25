@@ -1,4 +1,5 @@
 $ErrorActionPreference='Stop'
+Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $package=Join-Path $PSScriptRoot '..\dist\Elite-All-in-One-Portable'
 [void][Reflection.Assembly]::LoadFrom((Join-Path $package 'START.exe'))
